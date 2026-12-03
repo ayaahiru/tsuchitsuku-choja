@@ -741,6 +741,12 @@ input,select{font:inherit;font-weight:700;color:var(--ink);background:#fff;borde
 .stchb{all:unset;box-sizing:border-box;width:100%;display:flex;gap:10px;align-items:center;background:var(--mist);border:3px solid transparent;border-radius:12px;padding:8px 12px;font-weight:900;cursor:pointer;color:var(--ink);transition:transform .08s,background .12s}
 .stchb:hover{background:#fff4c2;border-color:var(--ink);transform:translateY(-1px)}
 .stchb:active{transform:translateY(2px)}
+.stch.cpu .stchb{pointer-events:none;cursor:default}
+.stchb.cpusel{background:#fff4c2;border-color:var(--ink);animation:cpusel .45s cubic-bezier(.3,1.6,.5,1) both}
+.stchb.cpusel i{color:var(--ink)}
+@keyframes cpusel{0%{transform:scale(1)}50%{transform:scale(1.04)}100%{transform:scale(1.02)}}
+.cpuwho{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-weight:900;font-size:14px;color:var(--ink)}
+.cpuwho i{width:14px;height:14px;border-radius:50%;flex:none;border:2px solid var(--ink)}
 .stchb:focus-visible{outline:3px solid var(--plus);outline-offset:2px}
 .stchb b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;flex:none}
 .stchb span{flex:1;min-width:0}
@@ -2056,7 +2062,7 @@ function storefront(s){const C=MCAT[s.cat]||MCAT.shop,nm=s.n;
 function miseVal(v){return Math.round(v*(1+.5*(S.year-1))*(.8+Math.random()*.5)/10)*10}
 async function miseEvent(p,i,n){
   if(N[n].mise.sp){await shokuEvent(p,i,n);await stampRally(p,i);return}
-  const s=N[n].mise,C=MCAT[s.cat]||MCAT.shop;let e=pick(C.ev);{const bad=C.ev.filter(x=>x.k==='minus');const good=C.ev.filter(x=>x.k==='plus');if(e.k==='minus'&&good.length&&Math.random()<.45)e=pick(good)}
+  const s=N[n].mise,C=MCAT[s.cat]||MCAT.shop;let e=pick(C.ev);{const bad=C.ev.filter(x=>x.k==='minus');const good=C.ev.filter(x=>x.k==='plus');if(e.k==='minus'&&good.length&&Math.random()<.2)e=pick(good)}
   if(e.k==='card'&&p.cards.length>=MAXCARDS)e=C.ev.find(x=>x.k==='plus')||e;
   fame(i,1);const line=e.t.replace('{s}',s.n);let sub,good=true,gotC=null;
   if(e.k==='plus'){const v=miseVal(e.v);p.money+=v;pop(i,'＋'+fmt(v),true);sub=`${p.name}は${fmt(v)}を手に入れた`}
@@ -2296,19 +2302,27 @@ const RT=(t,good,mood,fx)=>(x)=>{const r=fx?fx(x):'';return {t:t+(r?'。'+r:''),
 async function choiceEvent(p,i,E){
   const x={p,i,cards:[]};let ci;
   const pic=E.img?(ART[E.img]||PANEL[E.img]):null;
-  if(p.cpu){ci=E.cpu!=null?E.cpu:rnd(0,E.ch.length-1)}
-  else{
-    const body=`<div class="story">${pic?`<img class="sti" src="${pic}" alt="">`:''}${E.who?`<img class="stw" src="${ART[E.who]}" alt="">`:''}
+  const body=`<div class="story">${pic?`<img class="sti" src="${pic}" alt="">`:''}${E.who?`<img class="stw" src="${ART[E.who]}" alt="">`:''}
       <div class="stl">${E.lines.map((l,k)=>`<p style="animation-delay:${(k*.55).toFixed(2)}s">${esc(l)}</p>`).join('')}</div></div>
-      <ol class="stch" style="animation-delay:${(E.lines.length*.55).toFixed(2)}s">${E.ch.map((c,k)=>`<li><button type="button" class="stchb" data-act="${k}"><b>${'ABC'[k]}</b><span>${esc(c.l)}${c.h?`<small>${esc(c.h)}</small>`:''}</span><i aria-hidden="true">▶</i></button></li>`).join('')}</ol>`;
-    ci=+(await modal(E.t,body,[]))}
+      ${p.cpu?`<p class="cpuwho"><i style="background:${COLORS[i]}"></i>${esc(p.name)}(CPU)が考えています…</p>`:''}
+      <ol class="stch${p.cpu?' cpu':''}" style="animation-delay:${(E.lines.length*.55).toFixed(2)}s">${E.ch.map((c,k)=>`<li><button type="button" class="stchb" data-act="${k}"><b>${'ABC'[k]}</b><span>${esc(c.l)}${c.h?`<small>${esc(c.h)}</small>`:''}</span><i aria-hidden="true">▶</i></button></li>`).join('')}</ol>`;
+  if(p.cpu){
+    /* CPUも人と同じ選択肢画面を出し、考えてから選ぶようすを見せる */
+    const want=E.cpu!=null?E.cpu:rnd(0,E.ch.length-1),fast=window.__autoTap,pr=modal(E.t,body,[]);
+    await sleep(fast?10:E.lines.length*550+1500);
+    const b=document.querySelector(`#mBody .stchb[data-act="${want}"]`),w=document.querySelector('#mBody .cpuwho');
+    if(b){b.classList.add('cpusel');if(w)w.innerHTML=`<i style="background:${COLORS[i]}"></i>${esc(p.name)}(CPU)は「${esc(E.ch[want].l)}」をえらんだ！`;await sleep(fast?10:1100);if(modalRes)b.click()}
+    ci=+(await pr)}
+  else ci=+(await modal(E.t,body,[]));
   const c=E.ch[ci],extra=(typeof SURP!=='undefined'&&(SURP[E.t+'|'+c.l]||SURP[c.l]))||[],all=[...c.o,...extra.map(e=>[e[0],e[1],1])],o=wpick(typeof GBAD!=='undefined'?[...all,[all.reduce((s,o)=>s+o[0],0)*GBAD_W,pick(GBAD),1]]:all),r=o[1](x);if(o[2])r.surp=1;if(r.good)fame(i,r.surp?2:1);render();
   log(`${E.t}：${p.name}は「${c.l}」を選んだ。${r.t}`,true);
-  if(p.cpu){say(`${E.t}：${p.name}は「${c.l}」。${r.t}`);await banner(E.t,`${p.name}「${c.l}」→ ${r.t}`,E.img,true)}
-  else{
+  {if(p.cpu)say(`${E.t}：${p.name}は「${c.l}」。${r.t}`);
     if(r.good)SND.happy(.7);else SND.boing(.7);
-    const face=r.mood?ART[r.mood]:pic;
-    await modal(r.surp?(r.good?'まさかの大当たり！':'まさかの展開…'):r.good?'やったね！':'ざんねん…',`<div class="sres ${r.good?'good':'bad'}">${face?`<img src="${face}" alt="">`:''}<p><small>${esc('ABC'[ci]+'：'+c.l)}</small>${esc(r.t)}</p></div>`,[{id:'ok',label:'つぎへ',pri:true}])}
+    const face=r.mood?ART[r.mood]:pic,head=r.surp?(r.good?'まさかの大当たり！':'まさかの展開…'):r.good?'やったね！':'ざんねん…';
+    const rp=modal(p.cpu?`${p.name}：${head}`:head,`<div class="sres ${r.good?'good':'bad'}">${face?`<img src="${face}" alt="">`:''}<p><small>${esc((p.cpu?p.name+' ':'')+'ABC'[ci]+'：'+c.l)}</small>${esc(r.t)}</p></div>`,[{id:'ok',label:'つぎへ',pri:true}]);
+    /* CPUの結果は少し見せたら自動で進む(タップでもすすむ) */
+    let at=0;if(p.cpu)at=setTimeout(()=>{const k=document.querySelector('#mBtns [data-act="ok"]');if(k&&modalRes)k.click()},window.__autoTap?10:3200);
+    await rp;clearTimeout(at)}
   if(x.cards.length)await cardScene(p,i,x.cards,E.t+'で');
   return r}
 
@@ -3172,9 +3186,9 @@ const SURP={
 /* ---------- 赤字イベント・暴走族時代とみじゅん・味方ケンタ ---------- */
 const mineOf=i=>Object.keys(S.own).filter(k=>S.own[k]===i).map(k=>{const [n,j]=k.split('-').map(Number);return {k,n,j,pr:PROPS[n][j]}});
 const r10=v=>Math.max(0,Math.round(v/10)*10);
-/* マイナスの金額はプラスの約3倍に。ただし手持ちがあるときは9割までにおさえる(もともとそれ以上なら元の額) */
+/* マイナスの金額はプラスの約3倍に。手持ちの1.3倍まで(足りなければ所持金がマイナスになり、物件を手放すこともある) */
 const LOSS=5.5;
-function lossV(p,v,mul=LOSS){let w=v*mul;if(p&&p.money>0)w=Math.min(w,Math.max(v,p.money*.9));return r10(w)}
+function lossV(p,v,mul=LOSS){let w=v*mul;if(p&&p.money>0)w=Math.min(w,Math.max(v,p.money*1.3));return r10(w)}
 const rivals=i=>S.players.map((q,k)=>k).filter(k=>k!==i);
 /* お金を失う(ガマの油を持っていれば1回だけふせげる) */
 function loseM(p,i,v,gamaOk){v=lossV(p,v);if(gamaOk&&p.cards.includes('gama')){useCard(p,'gama');return -1}pay(p,i,v);pop(i,'−'+fmt(v),false);return v}
@@ -3275,7 +3289,7 @@ async function kentaAlly(p,i){if(S.kally!==i)return;let sub,cs=[];
 
 /* ---------- マイナスの割合を3割くらいに ---------- */
 /* 3択イベント: どの選択肢にも「まさかの出費」がまざる(全体の重みの GBAD_W 倍) */
-const GBAD_W=.03;
+const GBAD_W=.08;
 const GBAD=[
  R('帰り道でタイヤがパンクした',0,x=>eL(x,rnd(6,14)*100)),
  R('浮かれて財布を落としてしまった',0,x=>eL(x,rnd(8,16)*100)),
@@ -3343,7 +3357,7 @@ function cpuCardAgg(p,i){const dd=bfs(S.dest),d=dd[p.pos],has=c=>p.cards.include
   return null}
 
 /* ---------- ランダムイベント: マスに関係なく、だれかが移動を終えるたびに起こる ---------- */
-const RANDEV_P=.16,RANDEV_GOOD=.72;
+const RANDEV_P=.16,RANDEV_GOOD=.58;
 const LUCKY=[
  {w:3,f:(p,i)=>{const v=yen(rnd(8,19)*100);p.money+=v;pop(i,'＋'+fmt(v),true);return {title:'宝くじが当たった',img:'p_gold',stamp:'当選！',line:'「…あれ？ この番号、当たってる！」',sub:`${p.name}は${fmt(v)}を手に入れた`}}},
  {w:3,f:(p,i)=>{const v=yen(rnd(4,10)*100);p.money+=v;pop(i,'＋'+fmt(v),true);fame(i,1);return {title:'落とし物を届けた',img:'p_gift',stamp:'お礼！',line:'「財布を届けてくれて、ありがとうございます！」',sub:`お礼に${fmt(v)}をもらった`}}},
@@ -3578,7 +3592,7 @@ async function endMonth(){
   for(const k in NPCS){if(NPCS[k].fixed)continue;let c=S.npc[k],pv=-1;for(let s=rnd(2,4);s>0;s--){const o=adj[c].filter(n=>n!==pv),nx=pick(o.length?o:adj[c]);pv=c;c=nx}S.npc[k]=c}
   const m=MONTHS[S.mi],pool=EVENTS.filter(e=>e.mo===m);
   const kami=(await kamiMonth(m))||(await tomiMonth());
-  if(!kami&&pool.length){const ev=Math.random()<.1?badMonthEv(m):pick(pool),any=applyStation(ev.st,ev.pct),nd=N[SI[ev.st]];
+  if(!kami&&pool.length){const ev=Math.random()<.2?badMonthEv(m):pick(pool),any=applyStation(ev.st,ev.pct),nd=N[SI[ev.st]];
     log(`${m}月 ${ev.t}：${ev.m}${any?`(${ev.st}の物件オーナーに${ev.pct>0?'臨時収入':'出費'})`:''}`,true);
     render();if(cam.mode!=='ov'){cam.mode='follow';camGo(nd.x,nd.y,baseS())}
     say(`${m}月 ${ev.t}！ ${ev.m}`);await banner(`${m}月 ${ev.t}`,ev.m,evImg(ev.t))}
