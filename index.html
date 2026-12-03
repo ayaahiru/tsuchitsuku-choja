@@ -2044,7 +2044,7 @@ function storefront(s){const C=MCAT[s.cat]||MCAT.shop,nm=s.n;
 function miseVal(v){return Math.round(v*(1+.5*(S.year-1))*(.8+Math.random()*.5)/10)*10}
 async function miseEvent(p,i,n){
   if(N[n].mise.sp){await shokuEvent(p,i,n);await stampRally(p,i);return}
-  const s=N[n].mise,C=MCAT[s.cat]||MCAT.shop;let e=pick(C.ev);
+  const s=N[n].mise,C=MCAT[s.cat]||MCAT.shop;let e=pick(C.ev);{const bad=C.ev.filter(x=>x.k==='minus');if(bad.length&&e.k!=='minus'&&Math.random()<.16)e=pick(bad)}
   if(e.k==='card'&&p.cards.length>=MAXCARDS)e=C.ev.find(x=>x.k==='plus')||e;
   const line=e.t.replace('{s}',s.n);let sub,good=true,gotC=null;
   if(e.k==='plus'){const v=miseVal(e.v);p.money+=v;pop(i,'＋'+fmt(v),true);sub=`${p.name}は${fmt(v)}を手に入れた`}
@@ -2290,7 +2290,7 @@ async function choiceEvent(p,i,E){
       <div class="stl">${E.lines.map((l,k)=>`<p style="animation-delay:${(k*.55).toFixed(2)}s">${esc(l)}</p>`).join('')}</div></div>
       <ol class="stch" style="animation-delay:${(E.lines.length*.55).toFixed(2)}s">${E.ch.map((c,k)=>`<li><button type="button" class="stchb" data-act="${k}"><b>${'ABC'[k]}</b><span>${esc(c.l)}${c.h?`<small>${esc(c.h)}</small>`:''}</span><i aria-hidden="true">▶</i></button></li>`).join('')}</ol>`;
     ci=+(await modal(E.t,body,[]))}
-  const c=E.ch[ci],extra=(typeof SURP!=='undefined'&&(SURP[E.t+'|'+c.l]||SURP[c.l]))||[],o=wpick([...c.o,...extra.map(e=>[e[0],e[1],1])]),r=o[1](x);if(o[2])r.surp=1;render();
+  const c=E.ch[ci],extra=(typeof SURP!=='undefined'&&(SURP[E.t+'|'+c.l]||SURP[c.l]))||[],all=[...c.o,...extra.map(e=>[e[0],e[1],1])],o=wpick(typeof GBAD!=='undefined'?[...all,[all.reduce((s,o)=>s+o[0],0)*GBAD_W,pick(GBAD),1]]:all),r=o[1](x);if(o[2])r.surp=1;render();
   log(`${E.t}：${p.name}は「${c.l}」を選んだ。${r.t}`,true);
   if(p.cpu){say(`${E.t}：${p.name}は「${c.l}」。${r.t}`);await banner(E.t,`${p.name}「${c.l}」→ ${r.t}`,E.img,true)}
   else{
@@ -3256,6 +3256,31 @@ async function kentaAlly(p,i){if(S.kally!==i)return;let sub,cs=[];
   await movie('kenta',{i,title:leave?'ケンタが帰っていく':'味方のケンタ',say:'これでがんばってよ！',line:'ケンタ「これでがんばってよ！」',sub});
   if(cs.length)await cardScene(p,i,cs,'ケンタから')}
 
+/* ---------- マイナスの割合を3割くらいに ---------- */
+/* 3択イベント: どの選択肢にも「まさかの出費」がまざる(全体の重みの GBAD_W 倍) */
+const GBAD_W=.22;
+const GBAD=[
+ R('帰り道でタイヤがパンクした',0,x=>eL(x,rnd(6,14)*100)),
+ R('浮かれて財布を落としてしまった',0,x=>eL(x,rnd(8,16)*100)),
+ R('もどったら駐車違反の切符を切られていた',0,x=>eL(x,rnd(5,10)*100)),
+ R('スマホを落として画面がバキバキに',0,x=>eL(x,rnd(6,12)*100)),
+ R('その場のノリで、全員にごちそうしてしまった',0,x=>eL(x,rnd(8,18)*100)),
+ R('カラスに車をフンだらけにされた。洗車代がかかった',0,x=>eL(x,rnd(4,8)*100)),
+ R('ガソリンが急に値上がりしていた',0,x=>eL(x,rnd(5,12)*100))
+];
+/* 月のイベント: 4割はオーナーが出費するイベント */
+const BAD_MEV=[
+ {t:'台風が直撃',m:'{st}の物件が雨風の被害を受けた',pct:-12},
+ {t:'大雪で立ち往生',m:'{st}のまわりの店が臨時休業になった',pct:-8},
+ {t:'駅前の大工事',m:'{st}駅前が通行止めになり、客足が遠のいた',pct:-8},
+ {t:'不景気の波',m:'{st}の売り上げががくんと落ちた',pct:-10},
+ {t:'霞ヶ浦があふれた',m:'大雨で{st}の物件が水びたしになった',pct:-12},
+ {t:'大停電',m:'{st}で停電。冷蔵庫の中身が全滅した',pct:-6}
+];
+function badMonthEv(m){const own=[...new Set(Object.keys(S.own).map(k=>+k.split('-')[0]))],n=own.length?pick(own):pick(PROP_NODES),st=N[n].n,e=pick(BAD_MEV);
+  return {mo:m,st,pct:e.pct,t:e.t,m:e.m.replace('{st}',st)}}
+EV_IMG.push([/台風|大雪|あふれ|停電/,'p_storm'],[/工事|不景気/,'p_news']);
+
 /* ---------- ゲーム進行 ---------- */
 function pay(p,i,amt){p.money-=amt;
   if(p.money<0){const mine=Object.keys(S.own).filter(k=>S.own[k]===i).map(k=>{const [n,j]=k.split('-').map(Number);return {k,n,j,pr:PROPS[n][j]}}).sort((a,b)=>a.pr[1]-b.pr[1]);
@@ -3478,7 +3503,7 @@ async function endMonth(){
   for(const k in NPCS){if(NPCS[k].fixed)continue;let c=S.npc[k],pv=-1;for(let s=rnd(2,4);s>0;s--){const o=adj[c].filter(n=>n!==pv),nx=pick(o.length?o:adj[c]);pv=c;c=nx}S.npc[k]=c}
   const m=MONTHS[S.mi],pool=EVENTS.filter(e=>e.mo===m);
   const kami=(await kamiMonth(m))||(await tomiMonth());
-  if(!kami&&pool.length){const ev=pick(pool),any=applyStation(ev.st,ev.pct),nd=N[SI[ev.st]];
+  if(!kami&&pool.length){const ev=Math.random()<.4?badMonthEv(m):pick(pool),any=applyStation(ev.st,ev.pct),nd=N[SI[ev.st]];
     log(`${m}月 ${ev.t}：${ev.m}${any?`(${ev.st}の物件オーナーに${ev.pct>0?'臨時収入':'出費'})`:''}`,true);
     render();if(cam.mode!=='ov'){cam.mode='follow';camGo(nd.x,nd.y,baseS())}
     say(`${m}月 ${ev.t}！ ${ev.m}`);await banner(`${m}月 ${ev.t}`,ev.m,evImg(ev.t))}
