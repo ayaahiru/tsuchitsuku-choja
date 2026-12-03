@@ -719,6 +719,19 @@ input,select{font:inherit;font-weight:700;color:var(--ink);background:#fff;borde
 #bcatch{position:fixed;inset:0;z-index:12;cursor:pointer;background:rgba(15,11,32,.18)}
 #movie .skip{opacity:.9;font-weight:900;animation:btap 1.4s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){#banner.stay,#banner.leave,#banner .btap,#movie .skip{animation:none}}
+
+/* ---- 3択はそのままタップ ---- */
+.stch li{padding:0;background:none}
+.stchb{all:unset;box-sizing:border-box;width:100%;display:flex;gap:10px;align-items:center;background:var(--mist);border:3px solid transparent;border-radius:12px;padding:8px 12px;font-weight:900;cursor:pointer;color:var(--ink);transition:transform .08s,background .12s}
+.stchb:hover{background:#fff4c2;border-color:var(--ink);transform:translateY(-1px)}
+.stchb:active{transform:translateY(2px)}
+.stchb:focus-visible{outline:3px solid var(--plus);outline-offset:2px}
+.stchb b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;flex:none}
+.stchb span{flex:1;min-width:0}
+.stchb small{display:block;font-weight:700;color:var(--muted);font-size:12px}
+.stchb i{font-style:normal;color:var(--muted);font-size:13px}
+#mBtns:empty{display:none}
+#mBody:has(.stch){padding-bottom:20px}
 </style>
 
 <div class="app">
@@ -2267,15 +2280,15 @@ async function choiceEvent(p,i,E){
   else{
     const body=`<div class="story">${pic?`<img class="sti" src="${pic}" alt="">`:''}${E.who?`<img class="stw" src="${ART[E.who]}" alt="">`:''}
       <div class="stl">${E.lines.map((l,k)=>`<p style="animation-delay:${(k*.55).toFixed(2)}s">${esc(l)}</p>`).join('')}</div></div>
-      <ol class="stch" style="animation-delay:${(E.lines.length*.55).toFixed(2)}s">${E.ch.map((c,k)=>`<li><b>${'ABC'[k]}</b><span>${esc(c.l)}${c.h?`<small>${esc(c.h)}</small>`:''}</span></li>`).join('')}</ol>`;
-    ci=+(await modal(E.t,body,E.ch.map((c,k)=>({id:String(k),label:'ABC'[k]+'：'+c.l,pri:true}))))}
-  const c=E.ch[ci],o=wpick(c.o),r=o[1](x);render();
+      <ol class="stch" style="animation-delay:${(E.lines.length*.55).toFixed(2)}s">${E.ch.map((c,k)=>`<li><button type="button" class="stchb" data-act="${k}"><b>${'ABC'[k]}</b><span>${esc(c.l)}${c.h?`<small>${esc(c.h)}</small>`:''}</span><i aria-hidden="true">▶</i></button></li>`).join('')}</ol>`;
+    ci=+(await modal(E.t,body,[]))}
+  const c=E.ch[ci],extra=(typeof SURP!=='undefined'&&(SURP[E.t+'|'+c.l]||SURP[c.l]))||[],o=wpick([...c.o,...extra.map(e=>[e[0],e[1],1])]),r=o[1](x);if(o[2])r.surp=1;render();
   log(`${E.t}：${p.name}は「${c.l}」を選んだ。${r.t}`,true);
   if(p.cpu){say(`${E.t}：${p.name}は「${c.l}」。${r.t}`);await banner(E.t,`${p.name}「${c.l}」→ ${r.t}`,E.img,true)}
   else{
     if(r.good)SND.happy(.7);else SND.boing(.7);
     const face=r.mood?ART[r.mood]:pic;
-    await modal(r.good?'やったね！':'ざんねん…',`<div class="sres ${r.good?'good':'bad'}">${face?`<img src="${face}" alt="">`:''}<p><small>${esc('ABC'[ci]+'：'+c.l)}</small>${esc(r.t)}</p></div>`,[{id:'ok',label:'つぎへ',pri:true}])}
+    await modal(r.surp?(r.good?'まさかの大当たり！':'まさかの展開…'):r.good?'やったね！':'ざんねん…',`<div class="sres ${r.good?'good':'bad'}">${face?`<img src="${face}" alt="">`:''}<p><small>${esc('ABC'[ci]+'：'+c.l)}</small>${esc(r.t)}</p></div>`,[{id:'ok',label:'つぎへ',pri:true}])}
   if(x.cards.length)await cardScene(p,i,x.cards,E.t+'で');
   return r}
 
@@ -3053,6 +3066,84 @@ async function miniGame(p,i,key){
   let on=false;try{on=localStorage.getItem('tsuchitsuku-noinfo')==='1'}catch(e){}set(on);
   b.addEventListener('click',()=>set(!app.classList.contains('noinfo')))})();
 
+/* ---------- 3択の「まさか」の結果: 同じ選択肢でもたまに思わぬ展開になる ---------- */
+const eKinimo=x=>{if(x.p.cards.length<MAXCARDS){x.p.cards.push('kinimo');x.cards.push('kinimo');return '「金のさつまいも」を手に入れた'}return eG(x,3000)};
+const SW=2.5;
+const SURP={
+ '梅の下でお茶をいただく':[[SW,R('となりで休んでいたのは老舗旅館の女将さん。宿泊券をくれたので換金した',1,x=>eG(x,1800))]],
+ '梅干しを仕入れて売る':[[SW,R('あまりのすっぱい顔が話題になり、梅干しのCMに起用された！',1,x=>eG(x,2000))]],
+ '山頂まで梅まつりマラソン':[[SW,R('テレビ中継に映りつづけて、地元の有名人になった',1,x=>eG(x,1200))]],
+ '特別な一本を買う':[[SW,RT('ラベルに会長のサインが…「それ私の！ はいだめー！」と没収された',0,'tomi_angry',x=>eL(x,800))]],
+ '試飲だけして帰る':[[SW,R('感想が的確すぎて、ソムリエにスカウトされた。契約金をもらった',1,x=>eG(x,1500))]],
+ '運転するので飲まない':[[SW,RT('飲みすぎた会長を家まで送ったら、お礼に金一封',1,'tomi_joy',x=>eG(x,2500))]],
+ 'かざりつけを手伝う':[[SW,R('うっかりおひなさまの首を…弁償した',0,x=>eL(x,700))]],
+ '写真をSNSにあげる':[[SW,R('おひなさまの後ろに会長が写りこみ「はいだめー写真」として大バズり',1,x=>eG(x,2200))]],
+ '骨董のおひなさまを買う':[[SW,R('箱の底から古い地図が！ 近道が書いてあった',1,x=>eL(x,1000)+'が、'+eF(x,8))]],
+ 'バラ園をゆっくり歩く':[[SW,R('バラのトゲに服を引っかけてビリッ…',0,x=>eL(x,300))]],
+ '花の苗を仕入れる':[[SW,R('新品種とまちがえた研究所が高値で買い取ってくれた',1,x=>eG(x,3500))]],
+ '温室の奥へ進む':[[SW,R('実っていたバナナをこっそり食べたら係の人に見つかった',0,x=>eL(x,500))]],
+ '研究に協力する':[[SW,R('見つけた新種の植物にあなたの名前がついた！ 賞金が出た',1,x=>eG(x,2500))]],
+ '花のにおいをかぐ':[[SW,R('くしゃみが止まらない動画がバズって、花粉症の薬のCMに',1,x=>eG(x,1000))]],
+ '種をもらって育てる':[[SW,R('会長の顔そっくりの実がなり、テレビで紹介された',1,x=>eG(x,2000))]],
+ '訓練に挑戦する':[[SW,R('才能を見こまれて宇宙飛行士候補に！ 支度金をもらった',1,x=>eG(x,3000))]],
+ '宇宙食を買う':[[SW,R('袋を開けたら中身が車の中に飛び散った…掃除で1回休み',0,x=>eSkip(x))]],
+ '宇宙ベンチャーに投資':[[SW,R('打ち上げは失敗したのに、会社が大企業に買収されて株が大化け',1,x=>eL(x,1500)+'が、'+eG(x,6000))]],
+ '霞ヶ浦の帆引き船|乗せてもらう':[[SW,R('風向きが変わって、反対方向へ流された',0,x=>eBack(x,4))]],
+ '岸から写真をとる':[[SW,R('写真が県の観光ポスターに採用された',1,x=>eG(x,2000))]],
+ '網を引くのを手伝う':[[SW,R('網に古い小判がかかっていた！',1,x=>eG(x,4000))]],
+ '正面からあいさつする':[[SW,RT('会長が上機嫌で天守を案内してくれた。お守りまでもらった',1,'tomi_joy',x=>eSh(x))]],
+ 'こっそり裏門から逃げる':[[SW,R('裏門で迷子のお殿様(のコスプレの人)を助けて謝礼をもらった',1,x=>eG(x,1500))]],
+ 'お城の歴史クイズに答える':[[SW,R('全問正解で「土浦検定」名誉マスターに。金色のカードをもらった',1,x=>eGold(x))]],
+ '願いごとをする':[[SW,R('大仏さまの足もとで落とし物の財布を見つけて届けたら謝礼',1,x=>eG(x,1500))]],
+ '写経をする':[[SW,R('字がうますぎて、お寺の看板を書くことになった',1,x=>eG(x,1800))]],
+ '展望台から近道をさがす':[[SW,R('景色に見とれて帽子を飛ばした。取りに戻った',0,x=>eBack(x,3))]],
+ '相撲をとる':[[SW,R('引き分け。カッパと友だちになってカードをもらった',1,x=>eC(x))]],
+ 'うな重をおごってあげる':[[SW,RT('カッパが会長を連れてきた。会長の特上まで払うことに…',0,'tomi_fun',x=>eL(x,1500))]],
+ '走って逃げる':[[SW,R('逃げた先で牛久沼の大うなぎをつかまえた！ 料理店に売れた',1,x=>eG(x,2500))]],
+ '山車を引く':[[SW,R('山車の上で踊ったら、おまつりのポスターに起用された',1,x=>eG(x,2000))]],
+ '屋台を出す':[[SW,RT('会長が全部買い占めた。「はいだめー、多すぎ！」と言いつつ代金は払ってくれた',1,'tomi_fun',x=>eG(x,3500))]],
+ '獅子に頭をかんでもらう':[[SW,R('獅子がなかなか離してくれない…',0,x=>eSkip(x))]],
+ '子犬と遊ぶ':[[SW,R('子犬がついてきて離れない。エサ代がかかった',0,x=>eL(x,400))]],
+ '看板犬のモデル撮影':[[SW,R('犬よりあなたが人気に。モデル事務所にスカウトされた',1,x=>eG(x,2500))]],
+ '迷い犬の飼い主をさがす':[[SW,R('迷い犬はなおやの犬だった。お礼に野菜をどっさりもらった',1,x=>eG(x,600))]],
+ '盛大にやる':[[SW,R('花火を打ち上げたら消防署に怒られた',0,x=>eL(x,1000))]],
+ '地元の人を招待する':[[SW,R('招待客に有名なグルメ評論家がまじっていて、星をもらった！',1,x=>eHot(x,x.p.pos)+'。'+eG(x,1500))]],
+ 'ひっそり開店する':[[SW,R('ひっそりしすぎて誰も気づかなかった…',0,x=>eL(x,500))]],
+ '開けてみる':[[SW,RT('中から会長の若いころの写真が。会長に高値で買い取られた',1,'tomi_sad',x=>eG(x,2500))]],
+ '前のオーナーに届ける':[[SW,R('前のオーナーは大地主だった！ 土地を安くゆずってくれた',1,x=>eG(x,3000))]],
+ '開けずに売る':[[SW,R('あとで聞いたら、中身は金色のカードだったらしい…くやしい',0,x=>eNone(''))]],
+ '熱く語る':[[SW,R('熱すぎるトークが気に入られて番組のレギュラーに',1,x=>eG(x,2000))]],
+ '看板メニューを出す':[[SW,R('リポーターが全部食べてしまい、その日は閉店…',0,x=>eL(x,600))]],
+ '会長を呼ぶ':[[SW,RT('会長が勝手にCMを撮りはじめ、出演料を請求された',0,'tomi_fun',x=>eL(x,1500))]],
+ '祝賀パレードをする':[[SW,RT('パレードの先頭を会長に乗っ取られた。「はいだめー、主役は私！」',0,'tomi_fun',x=>eL(x,1000))]],
+ '町に寄付する':[[SW,R('名誉町民に選ばれ、駅前に銅像が建った',1,x=>eG(x,1500))]],
+ '次の町をねらう':[[SW,RT('欲ばりすぎて会長に目をつけられた',0,'tomi_angry',x=>eL(x,1500))]],
+ 'ありがたくいただく':[[SW,RT('中身は会長の手作りクッキー。石みたいにかたい…でも気持ちはうれしい',0,'tomi_joy',x=>eNone(''))]],
+ '会長にお茶を出す':[[SW,RT('茶柱が立った！ 会長大よろこびで金一封',1,'tomi_joy',x=>eG(x,2500))]],
+ 'えんりょする':[[SW,RT('「えんりょするなー！」 高級メロンを無理やり持たされた',1,'tomi_fun',x=>eG(x,1200))]],
+ '正直に報告する':[[SW,RT('正直すぎて会長が泣いた。特別ボーナス',1,'tomi_sad',x=>eG(x,3000))]],
+ 'ちょっと盛って報告する':[[SW,R('盛った数字が、なぜか本当になった！',1,x=>eG(x,4000))]],
+ '現場を案内する':[[SW,RT('会長が現場で転んだ。「はいだめー！ 床がすべる！」',0,'tomi_angry',x=>eL(x,800))]],
+ '本気で勝ちにいく':[[SW,RT('ホールインワン！ 会長が記念に金色のカードをくれた',1,'tomi_sad',x=>eGold(x))]],
+ '接待ゴルフ(わざと負ける)':[[SW,RT('わざと負けたのがバレた。「はいだめー！ 本気でやりなさい」',0,'tomi_angry',x=>eL(x,1000))]],
+ '用事があると断る':[[SW,RT('断った先で会長とばったり。気まずくて動けない',0,'tomi_sad',x=>eSkip(x))]],
+ '出演する':[[SW,R('なおやのつまらなさが逆にウケて、全国ネットで紹介された！',1,x=>eG(x,4000))]],
+ '編集を手伝う':[[SW,R('うっかりデータを全部消してしまった…野菜代で弁償',0,x=>eL(x,300))]],
+ '急いでるので断る':[[SW,R('あとで動画を見たら、背景に映りこんだあなたが「謎のイケてる人」と話題に',1,x=>eG(x,800))]],
+ '収穫を手伝う':[[SW,R('畑から古い農具が出てきて、博物館が買い取ってくれた',1,x=>eG(x,1800))]],
+ '野菜をまとめて買って売る':[[SW,R('有名シェフの目にとまり、レストランと契約できた',1,x=>eG(x,3500))]],
+ 'つまみ食いする':[[SW,R('あまりにもおいしそうに食べるので、野菜のCMに起用された！',1,x=>eG(x,2000))]],
+ 'いっしょに食べる':[[SW,R('辛さに強すぎて、大食い番組からオファーが来た',1,x=>eG(x,2500))]],
+ 'カメラ係をする':[[SW,R('レンズにカレーが飛んで撮影中止…',0,x=>eNone(''))]],
+ '企画を止める':[[SW,R('止めた企画を別の人がやって大バズり。なおや、涙…',0,x=>eNone(''))]],
+ '投げ銭する':[[SW,R('ケタをまちがえて投げ銭してしまった！',0,x=>eL(x,3000))]],
+ 'コメントで応援する':[[SW,R('コメントがおもしろすぎて、なおやより人気者に',1,x=>eG(x,1200))]],
+ 'そっと通りすぎる':[[SW,R('配信にばっちり映っていて「謎の通行人」として話題に',1,x=>eG(x,600))]],
+ 'なおやの軽トラ|乗せてもらう':[[SW,R('軽トラのラジオの懸賞クイズに電話したら正解した！',1,x=>eG(x,1500))]],
+ '荷台の野菜を買う':[[SW,R('野菜の中に金色のさつまいもがまぎれていた！',1,x=>eL(x,200)+'。'+eKinimo(x))]],
+ '歩いていく':[[SW,R('歩いていたら近道の農道を見つけた',1,x=>eF(x,4))]]
+};
+
 /* ---------- ゲーム進行 ---------- */
 function pay(p,i,amt){p.money-=amt;
   if(p.money<0){const mine=Object.keys(S.own).filter(k=>S.own[k]===i).map(k=>{const [n,j]=k.split('-').map(Number);return {k,n,j,pr:PROPS[n][j]}}).sort((a,b)=>a.pr[1]-b.pr[1]);
@@ -3330,6 +3421,5 @@ window.__game={get S(){return S},N,adj,SHOPS,SI,cam,camGo,render,routes,bfs,PROP
 try{window.claude?.hot?.snapshot?.(()=>({s:saved}))}catch(e){}
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 </script>
-
 </body>
 </html>
