@@ -58,6 +58,10 @@ h1,h2,h3,p{margin:0}
 .node .sym{fill:#fff;font-size:17px;font-weight:900;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .node .plate{fill:#fff;stroke:var(--ink);stroke-width:2}
 .node .lbl{font-size:15px;font-weight:900;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.node.t-mise .box{stroke-width:3}.node.t-mise .sym{font-size:15px}
+.node .mplate{fill:#fff;stroke:var(--ink);stroke-width:1.5;opacity:.92}.node .mlbl{font-size:11px;font-weight:900;fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#map.ov .node .mplate,#map.ov .node .mlbl{display:none}
+.legend .l-mise{background:#ff7eb0;border-radius:4px!important}
 .node .halo{fill:rgba(255,210,63,.35);stroke:var(--sun);stroke-width:5;opacity:0}
 .node.reach .halo{opacity:1;animation:pulse .9s ease-in-out infinite}
 .node.dest .plate{fill:var(--red)}.node.dest .lbl{fill:#fff}
@@ -186,6 +190,16 @@ h1,h2,h3,p{margin:0}
 .btn:disabled{opacity:.42;cursor:default}
 .btn.pri{background:var(--sun)}
 .btn small{font-weight:700;font-size:11px;color:var(--muted);margin-left:7px}
+.btn.turnb{flex:1 1 0;min-width:0;max-width:260px;min-height:56px;font-size:18px;padding:6px 10px}
+.btn.turnb small{font-size:13px}
+.btn.turnb:not(.pri){background:#e9e2ff}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px;justify-items:center;margin-top:8px}
+.ci{display:flex;flex-direction:column;align-items:center;gap:8px}
+.ci .cardsvg{width:130px;height:auto;filter:drop-shadow(0 5px 0 rgba(15,11,32,.35))}
+.ci .btn{padding:4px 26px;font-size:15px}
+.cnote{font-size:12px;font-weight:700;color:var(--muted);text-align:center;min-height:30px;display:grid;place-items:center}
+.mv-cardin{transform-box:fill-box;transform-origin:center;animation:cardin .75s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes cardin{0%{transform:translateY(260px) scale(.3) rotate(-25deg);opacity:0}35%{opacity:1}60%{transform:translateY(-10px) scale(.15,1.1)}80%{transform:scale(1.08)}100%{transform:none}}
 .btn.cb{font-size:11px;padding:1px 9px;border-width:2px;box-shadow:0 3px 0 var(--ink)}
 .btn.cb.on{background:var(--ink);color:var(--sun)}
 .btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--plus);outline-offset:2px}
@@ -369,7 +383,7 @@ input,select{font:inherit;font-weight:700;color:var(--ink);background:#fff;borde
 .how{padding-left:1.3em;line-height:1.7}.how li{margin:4px 0}
 @media (prefers-reduced-motion:reduce){
   .tok,#flag{transition:none}
-  .spin,#flag .ring,#flag .bob,.tok.cur .tb,.node.reach .halo,#tomi .tb2,.arw .nud,#banner.go,.mv-rays,.mv-z,.mv-sweat,.mv-breathe,.mv-write{animation:none}
+  .spin,#flag .ring,#flag .bob,.tok.cur .tb,.node.reach .halo,#tomi .tb2,.arw .nud,#banner.go,.mv-rays,.mv-cardin,.mv-z,.mv-sweat,.mv-breathe,.mv-write{animation:none}
   .mb-ring,.mb-rays{display:none}
   #movie *,.quake{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}
 }
@@ -398,7 +412,7 @@ input,select{font:inherit;font-weight:700;color:var(--ink);background:#fff;borde
     <section class="fold"><button class="foldh" type="button">できごと</button><ol id="log"></ol></section>
     <section class="fold"><button class="foldh" type="button">マスと路線</button>
       <div class="legend">
-        <span><i class="l-prop"></i>駅(物件が買える)</span><span><i class="l-plus"></i>収入</span><span><i class="l-minus"></i>出費</span><span><i class="l-card"></i>カード</span>
+        <span><i class="l-prop"></i>駅(物件が買える)</span><span><i class="l-plus"></i>収入</span><span><i class="l-minus"></i>出費</span><span><i class="l-card"></i>カード</span><span><i class="l-mise"></i>店(止まるとできごと)</span>
         <span><u style="background:#17a673"></u>常磐線</span><span><u style="background:#e5484d"></u>TX線</span><span><u style="background:#f08a24"></u>りんりん線</span>
         <span><u style="background:#8a5cd6"></u>筑波山線</span><span><u style="background:#9a6b3f"></u>フルーツライン</span><span><u style="background:#22b4d6"></u>霞ヶ浦線</span>
         <span><u style="background:#3b7ddd"></u>学園線</span><span><u style="background:#0c8f8f"></u>土浦学園線</span><span><u style="background:#7cb82f"></u>南まわり線</span>
@@ -586,7 +600,10 @@ const NPCS={
    x:'<ellipse class="ol" cy="-13" rx="9" ry="3.4" fill="#bfe9ff"/><path class="ol" d="M-5 11 L0 17 L5 11 Z" fill="#ffd23f"/>'}
 };
 const COLORS=['#d9502b','#17865f','#2a66d4','#b83c98'];
-const MAXCARDS=6, D=480, V=4;
+/* 店マス(売り物件ではない)。止まるとできごとが起きる。st=いちばん近い駅 */
+const SHOPS=[
+{n:"真壁伝承館",st:"真壁",cat:"spot",f:"蔵の町並み散策の拠点施設"},{n:"御幸ヶ原",st:"筑波山頂",cat:"spot",f:"男体山と女体山の間の山頂広場"},{n:"筑波山ロープウェイ",st:"つつじヶ丘",cat:"spot",f:"女体山へ空中散歩できる"},{n:"筑波山神社",st:"筑波山神社",cat:"spot",f:"山そのものを祀る古社"},{n:"松屋製麺所",st:"筑波山口",cat:"ramen",f:"筑波山麓の人気ラーメン店"},{n:"つくば道",st:"北条",cat:"spot",f:"北条から神社へ続く古い参道"},{n:"小田城跡歴史ひろば",st:"小田",cat:"spot",f:"中世小田氏の城跡を整備"},{n:"そば処 小町庵",st:"新治",cat:"soba_udon",f:"小町の里の手打ち、数量限定"},{n:"常陸国総社宮",st:"石岡",cat:"spot",f:"石岡のおまつりの中心の社"},{n:"雪入ふれあいの里公園",st:"神立",cat:"spot",f:"雪入山のふもとの自然公園"},{n:"真鍋小学校の桜",st:"真鍋",cat:"spot",f:"校庭の古い桜が市内の名所"},{n:"亀城公園",st:"土浦",cat:"spot",f:"土浦城の跡に残る城址公園"},{n:"遊覧船 ホワイトアイリス号",st:"土浦港",cat:"spot",f:"湖を約30分で周る遊覧船"},{n:"霞ヶ浦総合公園の風車",st:"霞ヶ浦総合公園",cat:"spot",f:"湖畔に立つ大きな風車"},{n:"歩崎公園",st:"歩崎",cat:"spot",f:"霞ヶ浦を見渡す景勝地の公園"},{n:"予科練平和記念館",st:"阿見",cat:"spot",f:"予科練と阿見の歴史を展示"},{n:"乙戸沼公園",st:"乙戸沼",cat:"spot",f:"桜と噴水、冬は渡り鳥"},{n:"茨城タンメン カミナリ",st:"ひたち野うしく",cat:"ramen",f:"野菜どっさりのタンメン"},{n:"みちすけ",st:"牛久",cat:"ramen",f:"駅前の濃厚魚介豚骨ラーメン"},{n:"牛久大仏",st:"牛久大仏",cat:"spot",f:"見上げるほど巨大な青銅大仏"},{n:"高橋肉店",st:"龍ケ崎",cat:"shop",f:"龍ケ崎コロッケで知られる肉屋"},{n:"小川芋銭記念館 雲魚亭",st:"牛久沼",cat:"spot",f:"河童の絵の画家のアトリエ跡"},{n:"はりけんラーメン",st:"花室",cat:"ramen",f:"栗原にある地元の人気ラーメン"},{n:"筑波実験植物園",st:"筑波大学",cat:"spot",f:"世界の多様な植物を展示"},{n:"活龍 海老蟹専門 甲殻堂",st:"大穂",cat:"ramen",f:"伊勢海老の濃厚スープ"},{n:"つくばエキスポセンター",st:"つくば",cat:"spot",f:"実物大ロケットが立つ科学館"},{n:"洞峰公園",st:"洞峰公園",cat:"spot",f:"沼と森がある大きな公園"},{n:"JAXA筑波宇宙センター",st:"宇宙センター",cat:"spot",f:"ロケットや衛星の展示館"},{n:"コーヒーファクトリー",st:"並木",cat:"cafe_bakery",f:"千現にある地元のコーヒー店"},{n:"喜元門 研究学園店",st:"研究学園",cat:"ramen",f:"名古屋コーチンの塩らーめん"},{n:"麺匠 伊助",st:"学園の森",cat:"ramen",f:"ラーメンもつけ麺も人気"},{n:"ゆかりの森",st:"豊里",cat:"spot",f:"昆虫館もある森の公園"},{n:"大宝八幡宮",st:"下妻",cat:"spot",f:"関東屈指の古い八幡さま"},{n:"つくば科学万博記念公園",st:"万博記念公園",cat:"spot",f:"85年万博会場跡の広い公園"},{n:"坂野家住宅",st:"常総",cat:"spot",f:"時代劇ロケでも有名な豪農屋敷"},{n:"すし食堂 おはん",st:"みどりの",cat:"sushi_fish",f:"気軽に寄れる寿司と海鮮丼"},{n:"福岡堰さくら公園",st:"みらい平",cat:"spot",f:"約1.8kmの桜並木の名所"},{n:"お菓子の家 サンタムール",st:"守谷",cat:"sweets",f:"焼き菓子が評判の洋菓子店"},{n:"村井醸造",st:"真壁",cat:"shop",f:"高い煙突が目印の老舗酒蔵"},{n:"女体山山頂",st:"筑波山頂",cat:"spot",f:"関東平野を見渡す岩の頂"},{n:"常陸牛料理 ひたち野",st:"つつじヶ丘",cat:"meat",f:"合掌造りの店で常陸牛を炭火焼"},{n:"筑波山ホテル青木屋",st:"筑波山神社",cat:"onsen",f:"平野を望むパノラマ露天風呂"},{n:"酒蔵Café(稲葉酒造)",st:"筑波山口",cat:"cafe_bakery",f:"酒蔵で日替わりランチと珈琲"},{n:"府中誉",st:"石岡",cat:"shop",f:"幻の酒米を復活させた酒蔵"},{n:"中華の福来軒",st:"土浦",cat:"ramen",f:"れんこん入りのカレーラーメン"},{n:"霞ヶ浦環境科学センター",st:"霞ヶ浦総合公園",cat:"spot",f:"湖の水環境を学べる施設"},{n:"歩崎観音",st:"歩崎",cat:"spot",f:"湖のほとりに建つ観音堂"},{n:"雄翔館",st:"阿見",cat:"spot",f:"空母を模した外観の資料館"},{n:"とんき 牛久店",st:"牛久",cat:"meat",f:"目黒の名店ののれん分けかつ"},{n:"牛久自然観察の森",st:"牛久大仏",cat:"spot",f:"カワセミも来る無料の森"},{n:"チャレンジ工房 どらすて屋",st:"龍ケ崎",cat:"shop",f:"変わり種コロッケがずらり"},{n:"牛久沼かっぱの小径",st:"牛久沼",cat:"spot",f:"沼のほとり約1kmの遊歩道"},{n:"味太助 つくば分店",st:"筑波大学",cat:"meat",f:"天久保で食べる牛タン"},{n:"スタミナラーメン がむしゃ",st:"大穂",cat:"ramen",f:"レバー入り甘辛あんのスタミナ麺"},{n:"寿司処やぐら 本店",st:"つくば",cat:"sushi_fish",f:"駅近の寿司と海鮮丼"},{n:"百香亭 本店",st:"洞峰公園",cat:"izakaya_local",f:"点心が自慢の中華料理店"},{n:"地質標本館",st:"宇宙センター",cat:"spot",f:"岩石や鉱物を無料で展示"},{n:"地図と測量の科学館",st:"研究学園",cat:"spot",f:"巨大な日本列島球体模型"},{n:"砂沼広域公園",st:"下妻",cat:"spot",f:"沼を一周できる桜の公園"},{n:"蕎舎",st:"万博記念公園",cat:"soba_udon",f:"万博記念公園近くのそば店"},{n:"山中酒造店",st:"常総",cat:"shop",f:"銘酒「一人娘」の蔵元"},{n:"食と農の科学館",st:"みどりの",cat:"spot",f:"農業研究の成果を無料で展示"},{n:"四季の里公園",st:"守谷",cat:"spot",f:"四季の花が楽しめる市の公園"},{n:"西岡本店",st:"真壁",cat:"shop",f:"地酒「花の井」の蔵元"},{n:"筑波山ケーブルカー",st:"筑波山頂",cat:"spot",f:"宮脇から山頂へ登る登山電車"},{n:"そば心 ゐ田",st:"筑波山神社",cat:"soba_udon",f:"古い建物で味わう鴨汁そば"},{n:"いばらきフラワーパーク",st:"石岡",cat:"spot",f:"バラなど一年中花が楽しめる"},{n:"土浦まちかど蔵",st:"土浦",cat:"spot",f:"蔵造りの観光案内・休憩所"},{n:"大勝軒ROSSO",st:"牛久",cat:"ramen",f:"大勝軒系の人気ラーメン店"},{n:"とんとこ豚",st:"筑波大学",cat:"meat",f:"学生に人気のとんかつと唐揚げ"},{n:"ラ・コート・ダジュール",st:"つくば",cat:"sweets",f:"半熟チーズケーキが名物"},{n:"濃厚味噌ラーメンジム 味噌のジョー",st:"宇宙センター",cat:"ramen",f:"濃厚味噌が売りのラーメン"},{n:"ビアスパークしもつま",st:"下妻",cat:"onsen",f:"温泉と地ビールが楽しめる"},{n:"あすなろの里",st:"常総",cat:"spot",f:"菅生沼そばのキャンプ施設"},{n:"守谷城址",st:"守谷",cat:"spot",f:"中世の城の大堀切が残る"},{n:"日升庵",st:"筑波山神社",cat:"sweets",f:"火鉢で自分で焼くせんべい"},{n:"やさと温泉 ゆりの郷",st:"石岡",cat:"onsen",f:"八郷の里山にある日帰り温泉"},{n:"道の駅しもつま",st:"下妻",cat:"shop",f:"納豆工場がある道の駅"}];
+const MAXCARDS=6, D=480, V=5;
 
 /* ---------- ユーティリティ ---------- */
 const $=s=>document.querySelector(s);
@@ -604,9 +621,13 @@ ST.forEach(([n,x,y])=>{SI[n]=N.length;N.push({n,x,y,t:SHOP_ONLY.has(n)?'shop':'p
 ROUTES.forEach(r=>{const [c,list]=r.split(':'),ns=list.split(',');
   for(let k=1;k<ns.length;k++){const a=SI[ns[k-1]],b=SI[ns[k]],A=N[a],B=N[b],L=Math.hypot(B.x-A.x,B.y-A.y),m=Math.max(1,Math.round(L/STEP)-1);let prev=a;
     for(let j=1;j<=m;j++){const t=j/(m+1),q=srnd(),id=N.length;
-      N.push({n:LINES[c][0],x:Math.round(A.x+(B.x-A.x)*t),y:Math.round(A.y+(B.y-A.y)*t),t:q<.45?'plus':q<.78?'minus':'card',st:false,c});adj.push([]);
+      N.push({n:LINES[c][0],x:Math.round(A.x+(B.x-A.x)*t),y:Math.round(A.y+(B.y-A.y)*t),t:q<.36?'plus':q<.70?'minus':'card',st:false,c});adj.push([]);
       adj[prev].push(id);adj[id].push(prev);prev=id}
     adj[prev].push(b);adj[b].push(prev);SEG.push({a,b,c})}});
+/* 店マス: 各店を、その駅からいちばん近い空きマスに置く */
+SHOPS.forEach(s=>{const st=SI[s.st];if(st==null)return;const q=[[st,0]],seen=new Set([st]);
+  while(q.length){const [c,d]=q.shift();if(d>=4)continue;for(const nb of adj[c]){if(seen.has(nb))continue;seen.add(nb);if(N[nb].st)continue;
+    if(N[nb].t!=='mise'){N[nb].t='mise';N[nb].mise=s;return}q.push([nb,d+1])}}});
 const PROPS={};Object.entries(PR).forEach(([k,v])=>{PROPS[SI[k]]=v});
 const PROP_NODES=Object.keys(PROPS).map(Number);
 const TX_NODES=TX_ST.map(n=>SI[n]);
@@ -691,7 +712,11 @@ function buildMap(){
   SEG.forEach(({a,b})=>{const A=N[a],B=N[b];h+=`<line class="casing" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}"/>`});
   SEG.forEach(({a,b,c})=>{const A=N[a],B=N[b],q=`x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}"`;h+=`<line class="track" stroke="${LINES[c][1]}" ${q}/><line class="sleeper" ${q}/>`});
   /* マス */
-  N.forEach((n,i)=>{if(n.st)return;const sym=n.t==='plus'?'＋':n.t==='minus'?'−':'札';
+  N.forEach((n,i)=>{if(n.st||n.t!=='mise')return;const C=MCAT[n.mise.cat]||MCAT.shop,nm=[...n.mise.n].length>9?[...n.mise.n].slice(0,8).join('')+'…':n.mise.n,w=[...nm].length*11+12;
+    h+=`<g class="node t-mise" data-id="${i}"><circle class="halo" cx="${n.x}" cy="${n.y}" r="26"/><rect class="sh" x="${n.x-16}" y="${n.y-12}" width="32" height="30" rx="7"/>
+      <rect class="box" x="${n.x-16}" y="${n.y-16}" width="32" height="30" rx="7" style="fill:${C.c}"/><path class="roof" d="M${n.x-19} ${n.y-14} L${n.x} ${n.y-27} L${n.x+19} ${n.y-14} Z"/><text class="sym" x="${n.x}" y="${n.y}">${C.ch}</text>
+      <rect class="mplate" x="${n.x-w/2}" y="${n.y+17}" width="${w}" height="17" rx="5"/><text class="mlbl" x="${n.x}" y="${n.y+26}">${esc(nm)}</text></g>`});
+  N.forEach((n,i)=>{if(n.st||n.t==='mise')return;const sym=n.t==='plus'?'＋':n.t==='minus'?'−':'札';
     h+=`<g class="node t-${n.t}" data-id="${i}"><circle class="halo" cx="${n.x}" cy="${n.y}" r="24"/><circle class="sh" cx="${n.x}" cy="${n.y+4}" r="15"/><circle class="box" cx="${n.x}" cy="${n.y}" r="15"/><text class="sym" x="${n.x}" y="${n.y}">${sym}</text></g>`});
   N.forEach((n,i)=>{if(!n.st)return;
     h+=`<g class="node t-${n.t}" data-id="${i}"><rect class="halo" x="${n.x-36}" y="${n.y-24}" width="72" height="50" rx="14"/><rect class="sh" x="${n.x-28}" y="${n.y-11}" width="56" height="31" rx="8"/>
@@ -838,7 +863,7 @@ function banner(t,sub){const b=$('#banner');b.innerHTML=`<b>${esc(t)}</b><span>$
 /* ---------- 入力 ---------- */
 let askRes=null, modalRes=null;
 function ask(text,btns){say(text);const box=$('#actions');
-  box.innerHTML=btns.map(b=>`<button class="btn${b.pri?' pri':''}" data-a="${b.id}"${b.dis?' disabled':''}>${esc(b.label)}${b.sub?`<small>${esc(b.sub)}</small>`:''}</button>`).join('');
+  box.innerHTML=btns.map(b=>`<button class="btn${b.pri?' pri':''}${b.big?' turnb':''}" data-a="${b.id}"${b.dis?' disabled':''}>${esc(b.label)}${b.sub?`<small>${esc(b.sub)}</small>`:''}</button>`).join('');
   return new Promise(res=>{askRes=v=>{askRes=null;box.innerHTML='';clearReach();res(v)}})}
 $('#actions').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&askRes)askRes(b.dataset.a)});
 function clearReach(){svg.querySelectorAll('.reach').forEach(el=>el.classList.remove('reach'))}
@@ -1081,7 +1106,7 @@ async function movie(kind,o){
   el.innerHTML=`<svg viewBox="0 0 960 540" role="img" aria-label="${esc(l1+' '+l2)}">${DEFS}${SCN[kind](o)}${VIG}${capSvg(l1,l2)}</svg><span class="skip">タップでとばす</span>`;
   el.hidden=false;el.classList.remove('out');if(kind==='big')el.firstElementChild.classList.add('quake');
   say(`${l1} ${l2}`);
-  if(kind==='naoya')SND.happy(.7);else if(kind==='leave'){SND.boom();SND.boing(1.2)}else if(kind!=='nap'){SND.buzz(.62);if(kind==='big')SND.boom()}
+  if(kind==='card'){SND.happy(.7)}else if(kind==='naoya'||(kind==='mise'&&o.good))SND.happy(.7);else if(kind==='leave'){SND.boom();SND.boing(1.2)}else if(kind==='mise'){SND.boing(.6)}else if(kind!=='nap'){SND.buzz(.62);if(kind==='big')SND.boom()}
   await tapOrWait(el,MV_MS[kind]||3300);SND.cut(bus);
   el.classList.add('out');await sleep(220);el.hidden=true;el.innerHTML=''}
 function tapOrWait(el,ms){return new Promise(r=>{let t=0;const done=()=>{clearTimeout(t);el.removeEventListener('click',done);r()};t=setTimeout(done,ms);el.addEventListener('click',done)})}
@@ -1298,12 +1323,134 @@ async function titleScreen(){
       <li>発表された<b>目的地</b>に一番乗りすると、到着祝い金がもらえます。続けて着くと連続ボーナス。</li>
       <li>止まった駅で<b>物件</b>を買うと、毎年3月の決算で収益が入ります。駅の物件を全部持つと収益2倍。</li>
       <li>目的地からいちばん遠い人には<b>とみじゅん会長</b>がとりつき、「はいだめー！」といたずらをします。すれちがうとうつります。</li>
-      <li><b>カード</b>はサイコロの前に使えます。札マス・カード売り場・花火師の親方・なおやから手に入ります。</li>
+      <li><b>カード</b>は自分の番に「カードを使う」ボタンから、サイコロの前に使えます。札マス・店マス・カード売り場・花火師の親方・なおやから手に入ります。</li>
+      <li>地図の家の形のマスは、沿線の実在のお店や名所の<b>店マス</b>です。止まると、そのお店ならではのできごとが起こります(中身は毎回ランダム)。</li>
       <li>モール505を通ると、<b>なおや</b>が差し入れをくれます。</li>
       <li>最後の年の決算で、総資産がいちばん多い人の勝ちです。</li></ol>`,[{id:'ok',label:'わかった',pri:true}]);continue}
     el.hidden=true;
     if(r==='cont'&&sv){S=sv;return 'cont'}
     return 'start'}}
+
+/* ---------- 店マス: 止まったら、その店ならではのできごとが必ず起きる(内容はランダム) ---------- */
+/* 種類ごとの 看板の字・のれんの色・絵・できごと。k: plus/minus/card/skip/boost、v: 金額のもと(万円) */
+const MCAT={
+ ramen:{c:'#e5484d',ch:'麺',nm:'ラーメン',ev:[
+  {k:'boost',t:'「{s}」の一杯で元気百倍！',say:'うまい！'},{k:'plus',v:700,t:'「{s}」で替え玉無料デーに当たった',say:'ラッキー！'},
+  {k:'skip',t:'「{s}」の大行列に並んでいたら日が暮れた',say:'まだ…？'},{k:'minus',v:400,t:'「{s}」でトッピングを全部のせにしてしまった',say:'しまった！'},
+  {k:'card',t:'「{s}」の店主が常連にカードをくれた',say:'まいど！'}]},
+ soba_udon:{c:'#5a3d8a',ch:'蕎',nm:'そば・うどん',ev:[
+  {k:'plus',v:600,t:'「{s}」の手打ちをすすって、商談の名案がうかんだ',say:'ずずっ！'},{k:'boost',t:'「{s}」のそば湯で体があたたまった',say:'ほっ…'},
+  {k:'minus',v:350,t:'「{s}」で天ぷらを追加しすぎた',say:'しまった！'},{k:'card',t:'「{s}」の常連さんがカードをゆずってくれた',say:'どうぞ！'}]},
+ sweets:{c:'#ff7eb0',ch:'菓',nm:'スイーツ',ev:[
+  {k:'plus',v:800,t:'「{s}」の手みやげが大好評で、商談がまとまった',say:'さすが！'},{k:'minus',v:400,t:'「{s}」で甘いものを買いすぎた',say:'つい…'},
+  {k:'card',t:'「{s}」で限定品を買えた。おまけにカードがついてきた',say:'やった！'},{k:'skip',t:'「{s}」で食べすぎて、昼寝してしまった',say:'ぐぅ…'}]},
+ cafe_bakery:{c:'#b07a3f',ch:'珈',nm:'カフェ・パン',ev:[
+  {k:'boost',t:'「{s}」で作戦を練り直した',say:'ひらめいた！'},{k:'plus',v:700,t:'「{s}」で隣の席の社長と意気投合',say:'ぜひ！'},
+  {k:'skip',t:'「{s}」が居心地よすぎて長居してしまった',say:'あと1杯…'},{k:'minus',v:300,t:'「{s}」で焼きたてを買い占めた',say:'買いすぎ！'}]},
+ meat:{c:'#c0392b',ch:'肉',nm:'肉料理',ev:[
+  {k:'boost',t:'「{s}」でスタミナ満点！',say:'力がわく！'},{k:'minus',v:700,t:'「{s}」で特上を頼んでしまった',say:'たかっ！'},
+  {k:'plus',v:800,t:'「{s}」の肉の日くじに当たった',say:'当たり！'},{k:'card',t:'「{s}」でサービス券がわりにカードをもらった',say:'まいど！'}]},
+ sushi_fish:{c:'#1f7ab8',ch:'魚',nm:'魚・すし',ev:[
+  {k:'plus',v:900,t:'「{s}」で旬の魚。目利きがさえて仕入れでもうけた',say:'いい目！'},{k:'minus',v:700,t:'「{s}」で時価のネタを頼んでしまった',say:'時価…！'},
+  {k:'card',t:'「{s}」の大将がカードをくれた',say:'持ってきな！'},{k:'boost',t:'「{s}」で港の空気をすって元気が出た',say:'いい風！'}]},
+ curry_western:{c:'#d98a1f',ch:'洋',nm:'洋食・カレー',ev:[
+  {k:'boost',t:'「{s}」のカレーでスパイス全開！',say:'からうま！'},{k:'plus',v:600,t:'「{s}」で大盛りチャレンジ成功、賞金ゲット',say:'完食！'},
+  {k:'minus',v:350,t:'「{s}」でデザートまで頼んだ',say:'つい…'},{k:'skip',t:'「{s}」で満腹になり動けない',say:'もう無理…'}]},
+ izakaya_local:{c:'#7a2e2e',ch:'酒',nm:'居酒屋・郷土料理',ev:[
+  {k:'plus',v:1000,t:'「{s}」で地元の社長と乾杯。話がまとまった',say:'かんぱい！'},{k:'minus',v:600,t:'「{s}」からはしご酒になってしまった',say:'もう1軒！'},
+  {k:'skip',t:'「{s}」で飲みすぎて二日酔い',say:'うぅ…'},{k:'card',t:'「{s}」のくじ引きでカードが当たった',say:'当たり！'}]},
+ onsen:{c:'#2aa198',ch:'湯',nm:'温泉',ev:[
+  {k:'boost',t:'「{s}」でひとっ風呂。疲れが取れた',say:'極楽〜'},{k:'plus',v:600,t:'「{s}」の湯上がりくじに当たった',say:'当たり！'},
+  {k:'skip',t:'「{s}」でのぼせてしまった',say:'ふらふら…'},{k:'card',t:'「{s}」の売店でカードを見つけた',say:'お得！'}]},
+ spot:{c:'#3d9a4f',ch:'景',nm:'名所',ev:[
+  {k:'plus',v:900,t:'「{s}」で撮った写真がバズった',say:'映え！'},{k:'card',t:'「{s}」で観光客を案内して、お礼にカードをもらった',say:'ありがとう！'},
+  {k:'minus',v:400,t:'「{s}」で入場料とおみやげ代がかさんだ',say:'出費…'},{k:'skip',t:'「{s}」の景色に見とれて時間を忘れた',say:'きれい…'}]},
+ shop:{c:'#6b5bd6',ch:'買',nm:'お店',ev:[
+  {k:'plus',v:700,t:'「{s}」のセールで掘り出し物。転売してもうけた',say:'お宝！'},{k:'minus',v:600,t:'「{s}」で衝動買いしてしまった',say:'つい…'},
+  {k:'card',t:'「{s}」の福引きでカードが当たった',say:'当たり！'},{k:'boost',t:'「{s}」で新しいくつを買った',say:'軽い！'}]},
+ farm:{c:'#6aa84f',ch:'農',nm:'農園・直売所',ev:[
+  {k:'plus',v:700,t:'「{s}」でとれたて野菜を仕入れて売った',say:'新鮮！'},{k:'card',t:'「{s}」で収穫を手伝い、お礼にカードをもらった',say:'助かった！'},
+  {k:'skip',t:'「{s}」で畑仕事を手伝っていたら1日が終わった',say:'くたくた…'},{k:'minus',v:300,t:'「{s}」でフルーツを箱買いした',say:'買いすぎ！'}]}
+};
+/* 店の前に置く小さな絵 */
+const MITEM={
+ ramen:`<path d="M-66 -46 H66 Q62 8 0 12 Q-62 8 -66 -46 Z" fill="#e5484d" stroke="${K}" stroke-width="5"/><ellipse cy="-46" rx="66" ry="14" fill="#f4c76b" stroke="${K}" stroke-width="5"/><path d="M-40 -48 Q-20 -40 0 -48 T40 -48" stroke="#fff3b0" stroke-width="5" fill="none"/><circle cx="22" cy="-50" r="11" fill="#fff" stroke="${K}" stroke-width="3"/><path d="M16 -50 q6 -6 12 0" stroke="#ff7eb0" stroke-width="3" fill="none"/><path d="M-20 -70 q-8 -12 0 -24 M4 -72 q-8 -12 0 -24" stroke="#fff" stroke-opacity=".7" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+ soba_udon:`<rect x="-70" y="-20" width="140" height="22" rx="4" fill="#c9a25a" stroke="${K}" stroke-width="5"/><path d="M-56 -22 Q-40 -60 -10 -46 Q20 -64 50 -40 Q60 -30 56 -22 Z" fill="#9a8f7a" stroke="${K}" stroke-width="4"/><path d="M-40 -30 Q-20 -44 0 -32 M8 -36 Q28 -48 44 -30" stroke="#6b6250" stroke-width="3" fill="none"/>`,
+ sweets:`<path d="M-56 0 L-56 -46 L50 -70 L50 -24 Z" fill="#fff3e0" stroke="${K}" stroke-width="5" stroke-linejoin="round"/><path d="M-56 -46 L50 -70" stroke="#ff9ec4" stroke-width="12"/><circle cx="10" cy="-78" r="12" fill="#e5484d" stroke="${K}" stroke-width="3"/><path d="M-56 -22 L50 -46" stroke="#f0c39b" stroke-width="6"/>`,
+ cafe_bakery:`<path d="M-62 -54 H6 V-12 Q6 2 -8 2 H-48 Q-62 2 -62 -12 Z" fill="#fff" stroke="${K}" stroke-width="5"/><path d="M6 -44 q20 0 20 14 t-20 14" stroke="${K}" stroke-width="5" fill="none"/><ellipse cx="-28" cy="-54" rx="34" ry="6" fill="#6b4422"/><path d="M-36 -66 q-6 -10 0 -20 M-20 -66 q-6 -10 0 -20" stroke="#fff" stroke-opacity=".7" stroke-width="4" fill="none"/><ellipse cx="50" cy="-16" rx="30" ry="18" fill="#d99a4e" stroke="${K}" stroke-width="5"/><path d="M34 -24 l8 10 M48 -28 l8 10 M62 -24 l6 8" stroke="#a5662a" stroke-width="4"/>`,
+ meat:`<ellipse cy="-6" rx="72" ry="16" fill="#fff" stroke="${K}" stroke-width="5"/><path d="M-50 -14 Q-56 -50 -10 -50 Q40 -54 48 -22 Q40 -6 -10 -8 Q-44 -6 -50 -14 Z" fill="#8a3b22" stroke="${K}" stroke-width="5"/><path d="M-34 -30 L20 -36 M-24 -20 L30 -26" stroke="#5a2414" stroke-width="4"/>`,
+ sushi_fish:`<rect x="-72" y="-16" width="144" height="18" rx="4" fill="#c9a25a" stroke="${K}" stroke-width="5"/><ellipse cx="-30" cy="-26" rx="28" ry="12" fill="#fff" stroke="${K}" stroke-width="4"/><path d="M-58 -34 Q-30 -52 -2 -34 Q-30 -28 -58 -34 Z" fill="#ff7a5c" stroke="${K}" stroke-width="4"/><ellipse cx="30" cy="-26" rx="28" ry="12" fill="#fff" stroke="${K}" stroke-width="4"/><path d="M2 -34 Q30 -52 58 -34 Q30 -28 2 -34 Z" fill="#f4c76b" stroke="${K}" stroke-width="4"/>`,
+ curry_western:`<ellipse cy="-14" rx="74" ry="20" fill="#fff" stroke="${K}" stroke-width="5"/><path d="M-56 -16 Q-50 -36 -6 -34 Q0 -18 -10 -8 Q-44 -4 -56 -16 Z" fill="#fff8e8" stroke="${K}" stroke-width="3"/><path d="M-8 -34 Q40 -40 56 -16 Q40 -4 -10 -8 Q0 -20 -8 -34 Z" fill="#c9771f" stroke="${K}" stroke-width="3"/><circle cx="24" cy="-22" r="6" fill="#f0e6c8" stroke="${K}" stroke-width="2"/>`,
+ izakaya_local:`<path d="M-30 -84 H30 V-4 Q30 2 24 2 H-24 Q-30 2 -30 -4 Z" fill="#ffc21a" stroke="${K}" stroke-width="5"/><path d="M30 -66 q24 0 24 22 t-24 22" stroke="${K}" stroke-width="6" fill="none"/><path d="M-32 -84 Q-36 -100 -16 -98 Q-4 -110 10 -98 Q32 -102 32 -84 Z" fill="#fff" stroke="${K}" stroke-width="4"/><circle cx="-12" cy="-50" r="4" fill="#fff" opacity=".7"/><circle cx="6" cy="-30" r="3" fill="#fff" opacity=".7"/>`,
+ onsen:`<ellipse cy="-14" rx="70" ry="18" fill="#7fd0ff" stroke="${K}" stroke-width="5"/><path d="M-36 -40 q-12 -16 0 -32 t0 -32 M0 -40 q-12 -16 0 -32 t0 -32 M36 -40 q-12 -16 0 -32 t0 -32" stroke="#e5484d" stroke-width="7" fill="none" stroke-linecap="round"/>`,
+ spot:`<path d="M-80 0 L-30 -80 L-6 -46 L20 -92 L80 0 Z" fill="#6aa84f" stroke="${K}" stroke-width="5" stroke-linejoin="round"/><path d="M-30 -80 L-40 -64 L-24 -66 Z M20 -92 L8 -72 L28 -74 Z" fill="#fff"/><circle cx="58" cy="-82" r="14" fill="#ffd23f" stroke="${K}" stroke-width="4"/>`,
+ shop:`<path d="M-44 -70 H44 L54 0 H-54 Z" fill="#ff9f43" stroke="${K}" stroke-width="5" stroke-linejoin="round"/><path d="M-20 -70 Q-20 -96 0 -96 Q20 -96 20 -70" stroke="${K}" stroke-width="6" fill="none"/><text class="mvd" y="-32" font-size="28" fill="#fff" text-anchor="middle" dominant-baseline="central">SALE</text>`
+};
+function miseItem(cat){return cat==='farm'?BASKET:(MITEM[cat]||MITEM.shop)}
+function storefront(s){const C=MCAT[s.cat]||MCAT.shop,nm=s.n;
+  return `<g><rect x="-170" y="-250" width="340" height="250" fill="#f3e4c6" stroke="${K}" stroke-width="6"/><path d="M-190 -250 L-150 -300 H150 L190 -250 Z" fill="#6b4422" stroke="${K}" stroke-width="6" stroke-linejoin="round"/>
+   <rect x="-150" y="-292" width="300" height="56" rx="8" fill="#2a2147" stroke="#ffd23f" stroke-width="4"/><text class="mvd" y="-264" font-size="${fsz(nm,34,280)}" fill="#fff" text-anchor="middle" dominant-baseline="central">${esc(nm)}</text>
+   <rect x="-150" y="-226" width="300" height="190" fill="#3a2a1a" opacity=".85"/><rect x="-150" y="-226" width="300" height="190" fill="#ffd98a" opacity=".25"/>
+   ${[0,1,2,3].map(k=>`<path d="M${-150+k*75} -226 h73 v92 q-36 12 -73 0 Z" fill="${C.c}" stroke="${K}" stroke-width="4"/>`).join('')}
+   <text class="mvd" x="-37" y="-182" font-size="44" fill="#fff" text-anchor="middle" dominant-baseline="central">${C.ch}</text>
+   <path d="M-150 -226 H150" stroke="${K}" stroke-width="8"/><path d="M-176 -4 H176" stroke="${K}" stroke-width="8"/></g>`}
+function miseVal(v){return Math.round(v*(1+.5*(S.year-1))*(.8+Math.random()*.5)/10)*10}
+async function miseEvent(p,i,n){
+  const s=N[n].mise,C=MCAT[s.cat]||MCAT.shop;let e=pick(C.ev);
+  if(e.k==='card'&&p.cards.length>=MAXCARDS)e=C.ev.find(x=>x.k==='plus')||e;
+  const line=e.t.replace('{s}',s.n);let sub,good=true,gotC=null;
+  if(e.k==='plus'){const v=miseVal(e.v);p.money+=v;pop(i,'＋'+fmt(v),true);sub=`${p.name}は${fmt(v)}を手に入れた`}
+  else if(e.k==='minus'){const v=miseVal(e.v);good=false;
+    if(p.cards.includes('gama')){useCard(p,'gama');sub='出費しかけたが、ガマの油で帳消しにした'}else{pay(p,i,v);pop(i,'−'+fmt(v),false);sub=`${p.name}は${fmt(v)}を払った`}}
+  else if(e.k==='card'){const c=gotC=drawCard(p);sub=c?`${p.name}は「${CARDS[c].n}」を手に入れた`:'カードは6枚までしか持てなかった'}
+  else if(e.k==='skip'){good=false;p.skip=(p.skip||0)+1;sub=`${p.name}は次の番が1回休み`}
+  else{p.boost=(p.boost||0)+3;sub=`${p.name}は次の番、出た目より3マス多く進める`}
+  log(`${line}。${sub}`,!good);render();
+  await movie('mise',{i,shop:s,good,say:e.say,line,sub,title:s.f||`${C.nm}の店`});
+  if(gotC)await cardScene(p,i,[gotC],s.n+'で')}
+SCN.mise=o=>bgSvg(o.good?'good':'bad')+ttl(o.title,(MCAT[o.shop.cat]||MCAT.shop).c)+at(560,430,storefront(o.shop),'mv-in-r',.95)
+  +at(560,430,miseItem(o.shop.cat),'mv-pop')+at(220,430,bigPiece(o.i),o.good?'mv-yay':'mv-shake')+bubble(250,200,o.say,38);
+MV_MS.mise=2900;
+
+/* ---------- カードの絵柄・もらったときの演出・「カードを使う」画面 ---------- */
+const CARD_Q=[];
+const CARD_LOOK={kyuko:['急','#2f8fe0','いどう'],tokkyu:['特','#1f62c8','いどう'],super:['超','#7a3fd6','いどう'],rinrin:['輪','#f08a24','いどう'],tx:['TX','#e5484d','いどう'],
+ oroshi:['風','#2a9d9d','こうげき'],haidame:['叱','#c0392b','こうげき'],tome:['止','#d8602b','こうげき'],meishi:['名','#6b5bd6','まもり'],
+ kessan:['決','#c99a00','おかね'],nebiki:['割','#17a673','おかね'],gama:['油','#4e8a37','まもり']};
+function wrapJa(t,n){const a=[...t],out=[];for(let k=0;k<a.length;k+=n)out.push(a.slice(k,k+n).join(''));return out.slice(0,3)}
+/* カード1枚(180×252の座標で描く) */
+function cardFace(c){const [g,col,kind]=CARD_LOOK[c]||['札','#f0a81e','カード'],d=CARDS[c];
+  return `<rect x="4" y="4" width="172" height="244" rx="16" fill="#fffaf0" stroke="${K}" stroke-width="6"/>
+   <path d="M10 46 V20 Q10 10 20 10 H160 Q170 10 170 20 V46 Z" fill="${col}"/><path d="M10 46 H170" stroke="${K}" stroke-width="4"/>
+   <text x="90" y="29" font-size="15" font-weight="900" fill="#fff" text-anchor="middle" dominant-baseline="central" letter-spacing="4">${kind}</text>
+   <circle cx="90" cy="104" r="44" fill="${col}" stroke="${K}" stroke-width="5"/><circle cx="90" cy="104" r="36" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3"/>
+   <path d="M62 80 Q72 68 88 66" stroke="#fff" stroke-opacity=".55" stroke-width="6" fill="none" stroke-linecap="round"/>
+   <text class="mvd" x="90" y="106" font-size="${g.length>1?34:46}" fill="#fff" text-anchor="middle" dominant-baseline="central">${g}</text>
+   <text x="90" y="168" font-size="${fsz(d.n,19,156)}" font-weight="900" fill="${K}" text-anchor="middle" dominant-baseline="central">${esc(d.n)}</text>
+   <path d="M24 184 H156" stroke="${col}" stroke-width="3"/>
+   ${wrapJa(d.d,10).map((l,k)=>`<text x="90" y="${204+k*18}" font-size="14" font-weight="700" fill="#4a4366" text-anchor="middle" dominant-baseline="central">${esc(l)}</text>`).join('')}
+   <circle cx="20" cy="232" r="4" fill="#ffd23f" stroke="${K}" stroke-width="2"/><circle cx="160" cy="232" r="4" fill="#ffd23f" stroke="${K}" stroke-width="2"/>`}
+const cardSvg=(c,w=130)=>`<svg class="cardsvg" viewBox="0 0 180 252" width="${w}" height="${Math.round(w*1.4)}" role="img" aria-label="${esc(CARDS[c].n)}: ${esc(CARDS[c].d)}" style="font-family:var(--body)">${cardFace(c)}</svg>`;
+SCN.card=o=>{const n=o.cs.length,sp=Math.min(270,640/Math.max(1,n));
+  let rays='';for(let k=0;k<16;k++){const a=k*Math.PI/8;rays+=`M0 0 L${(Math.cos(a)*420).toFixed(0)} ${(Math.sin(a)*420).toFixed(0)} L${(Math.cos(a+.12)*420).toFixed(0)} ${(Math.sin(a+.12)*420).toFixed(0)}Z`}
+  return bgSvg('good')+ttl(o.title||'カードを手に入れた','#f0a81e')
+   +`<g transform="translate(480 250)"><g class="mv-rays"><path d="${rays}" fill="#fff3a6" opacity=".35"/></g></g>`
+   +o.cs.map((c,k)=>{const x=480+(k-(n-1)/2)*sp,r=(k-(n-1)/2)*7;
+     return `<g transform="translate(${x} 262) rotate(${r}) scale(1.4)"><g class="mv-cardin" style="animation-delay:${(.15+k*.18).toFixed(2)}s"><g transform="translate(-90 -126)">${cardFace(c)}</g></g></g>`}).join('')
+   +bubble(888,112,'ゲット！',32)};
+MV_MS.card=3200;
+/* 人のプレイヤーがカードを手に入れたら、絵柄と説明を見せる */
+async function cardScene(p,i,cs,how){cs=cs.filter(Boolean);if(!cs.length||p.cpu)return;
+  const one=cs.length===1?CARDS[cs[0]]:null;
+  await movie('card',{i,cs,title:how,line:one?`「${one.n}」を手に入れた！ ${one.d}`:`カードを${cs.length}枚手に入れた！ ${cs.map(c=>CARDS[c].n).join('・')}`,
+    sub:one&&one.auto?'持っているだけで自動で効きます':'自分の番に「カードを使う」から使えます'})}
+/* 「カードを使う」: 手札を絵で並べて選ぶ */
+async function cardPick(p,i){
+  const ok=k=>!CARDS[k].auto&&!(k==='meishi'&&S.tomi!==i);
+  const html=`<p class="note">使うカードを選んでください。サイコロを振る前に使えます。</p><div class="cgrid">${p.cards.map((k,j)=>`<div class="ci">${cardSvg(k)}
+    ${ok(k)?`<button class="btn pri" data-act="use:${k}">使う</button>`:`<span class="cnote">${CARDS[k].auto?'自動で効きます':'会長がいないと使えません'}</span>`}</div>`).join('')}</div>`;
+  const r=await modal(`${p.name}のカード(${p.cards.length}/${MAXCARDS}枚)`,html,[{id:'back',label:'もどる'}]);
+  return r.startsWith('use:')?r.slice(4):null}
 
 /* ---------- ゲーム進行 ---------- */
 function pay(p,i,amt){p.money-=amt;
@@ -1334,7 +1481,7 @@ const INCIDENTS=[
  ()=>{const p=[...S.players].sort((a,b)=>a.money-b.money)[0];p.money+=2000;return `所持金がいちばん少ない${p.name}に創業支援の補助金2000万円`},
  ()=>{let bi=-1,bv=0;S.players.forEach((p,i)=>{const a=propAssets(i);if(a>bv){bv=a;bi=i}});if(bi<0)return null;
    const v=Math.round(bv*.03/10)*10;pay(S.players[bi],bi,v);return `物件をいちばん持つ${S.players[bi].name}に固定資産税${fmt(v)}`},
- ()=>{const p=pick(S.players),c=drawCard(p);return c?`${p.name}がガマの油売りの口上を最後まで聞いて「${CARDS[c].n}」をもらった`:null},
+ ()=>{const p=pick(S.players),c=drawCard(p);if(c)CARD_Q.push([p,S.players.indexOf(p),c]);return c?`${p.name}がガマの油売りの口上を最後まで聞いて「${CARDS[c].n}」をもらった`:null},
  ()=>{const p=pick(S.players);if(S.dest<0)return null;const d=bfs(S.dest);let c=p.pos;for(let s=0;s<3&&d[c]>1;s++)c=adj[c].slice().sort((a,b)=>d[a]-d[b])[0];
    if(c===p.pos)return null;p.pos=c;return `${p.name}が親切な軽トラに乗せてもらい、${where(c)}まで進んだ`}
 ];
@@ -1356,7 +1503,7 @@ function cpuCard(p,i){const dd=bfs(S.dest),d=dd[p.pos],has=c=>p.cards.includes(c
   return null}
 function cpuTarget(p,i,R){const dd=bfs(S.dest);let best=null,bs=1e9;
   for(const [n,rt] of R){let s=n===S.dest?-1e4:dd[n]*10;const t=N[n].t;
-    if(t==='minus')s+=4;else if(t==='plus')s-=2;else if(t==='card')s-=p.cards.length<MAXCARDS?2:0;
+    if(t==='mise')s-=1;else if(t==='minus')s+=4;else if(t==='plus')s-=2;else if(t==='card')s-=p.cards.length<MAXCARDS?2:0;
     else if(PROPS[n]&&PROPS[n].some((pr,j)=>S.own[n+'-'+j]===undefined&&pr[1]<=p.money))s-=4;
     for(const k in NPCS)if(rt.includes(S.npc[k]))s+=NPCS[k].good?-5:5;
     if(S.tomi===i){if(rt.some(m=>S.players.some((q,k)=>k!==i&&q.pos===m)))s-=40}
@@ -1416,10 +1563,10 @@ async function takeTurn(i){
     let c,arg={};
     if(p.cpu){say(`${p.name}の番`);await sleep(D);const r=cpuCard(p,i);if(!r)break;c=r.c;arg=r}
     else{
-      const btns=[{id:'roll',label:'サイコロを振る',pri:true}];
-      [...new Set(p.cards)].forEach(k=>btns.push({id:k,label:CARDS[k].n,sub:CARDS[k].d,dis:!!CARDS[k].auto||(k==='meishi'&&S.tomi!==i)}));
+      const btns=[{id:'roll',label:'サイコロを振る',pri:true,big:true},{id:'cards',label:'カードを使う',sub:p.cards.length?`${p.cards.length}枚`:'0枚',big:true,dis:!p.cards.length}];
       c=await ask(`${p.name}の番です。目的地は${N[S.dest].n}(あと${bfs(S.dest)[p.pos]}マス)`,btns);
-      if(c==='roll')break}
+      if(c==='roll')break;
+      c=await cardPick(p,i);if(!c)continue}
     useCard(p,c);log(`${p.name}は「${CARDS[c].n}」を使った`);
     const foe=async t=>p.cpu?arg.foe:+(await ask(t,others.map(k=>({id:String(k),label:S.players[k].name}))));
     if(c==='kyuko'){dice=2;break}
@@ -1438,6 +1585,7 @@ async function takeTurn(i){
   }
   if(steps===null){const vals=Array.from({length:dice},()=>rnd(1,6));showDice(Array(dice).fill('?'));await rollDice3D(vals);showDice(vals);steps=vals.reduce((a,b)=>a+b,0)}
   else showDice([steps]);
+  if(p.boost){steps+=p.boost;log(`${p.name}は元気いっぱいで${p.boost}マス多く進む`);say(`元気いっぱい！ ${steps}マス進めます`);p.boost=0}
   let route;
   if(p.cpu){const R=routes(p.pos,steps);say(`${p.name}は${steps}マス進む`);await sleep(D*.6);route=R.get(cpuTarget(p,i,R))||[];
     for(const n of route){p.pos=n;placeTok(i);camFollow(n,true);await sleep(210)}}
@@ -1453,6 +1601,7 @@ async function land(p,i){
   const n=p.pos,node=N[n],season=MONTHS[S.mi];
   if(n===S.dest)await arrive(p,i,n);
   if(node.st){await shop(p,i,n);return}
+  if(node.t==='mise'){await miseEvent(p,i,n);return}
   if(node.t==='plus'){
     let v=rnd(3,10)*100*(1+(S.year-1)*.5);if(season===7||season===8)v*=1.5;v=Math.round(v/10)*10;p.money+=v;
     log(`${p.name}は${where(n)}で${fmt(v)}を手に入れた`);pop(i,'＋'+fmt(v),true);say(`${where(n)}の＋マス：${fmt(v)}の収入！`);await sleep(D*1.6)}
@@ -1463,7 +1612,8 @@ async function land(p,i){
     await sleep(D*1.6)}
   else{
     const c=drawCard(p);
-    if(c){log(`${p.name}は${where(n)}で「${CARDS[c].n}」を拾った`);say(`カードマス：「${CARDS[c].n}」を手に入れた(${CARDS[c].d})`)}
+    if(c){log(`${p.name}は${where(n)}で「${CARDS[c].n}」を拾った`);say(`カードマス：「${CARDS[c].n}」を手に入れた(${CARDS[c].d})`);render();
+      if(!p.cpu){await cardScene(p,i,[c],'カードマス');return}}
     else say(`カードマス：カードは${MAXCARDS}枚までしか持てない`);
     await sleep(D*1.6)}}
 async function arrive(p,i,n){
@@ -1481,22 +1631,24 @@ async function meet(p,i,route){
   for(const k of Object.keys(NPCS)){if(!route.includes(S.npc[k]))continue;
     if(k==='naoya'){await naoyaMeet(p,i);continue}
     let n;do{n=rnd(0,N.length-1)}while(route.includes(n)||n===p.pos);S.npc[k]=n;
-    let msg;
-    if(k==='hanabi'){const got=[drawCard(p),drawCard(p)].filter(Boolean);
+    let msg,got=[];
+    if(k==='hanabi'){got=[drawCard(p),drawCard(p)].filter(Boolean);
       if(got.length)msg=`花火師の親方が${p.name}に「${got.map(c=>CARDS[c].n).join('」「')}」をくれた`;
       else{p.money+=1000;pop(i,'＋'+fmt(1000),true);msg=`花火師の親方が${p.name}に祝儀1000万円をくれた`}}
-    else if(k==='sennin'){const had=S.tomi===i;if(had)S.tomi=-1;const room=p.cards.length<MAXCARDS;if(room)p.cards.push('gama');
+    else if(k==='sennin'){const had=S.tomi===i;if(had)S.tomi=-1;const room=p.cards.length<MAXCARDS;if(room){p.cards.push('gama');got=['gama']}
       msg=`ガマ仙人が${p.name}${had?'からとみじゅん会長を追い払い':'をねぎらい'}${room?'、ガマの油をさずけた':'、去っていった'}`;
-      if(had){log(msg,true);render();await movie('leave',{i,line:'ガマ仙人「喝っ！」 会長「ひぃ〜、今日はこれくらいにしといてやる！」',sub:msg});continue}}
+      if(had){log(msg,true);render();await movie('leave',{i,line:'ガマ仙人「喝っ！」 会長「ひぃ〜、今日はこれくらいにしといてやる！」',sub:msg});await cardScene(p,i,got,'ガマ仙人から');continue}}
     else{const v=Math.max(300,Math.round(Math.max(p.money,0)*.1/10)*10);pay(p,i,v);pop(i,'−'+fmt(v),false);msg=`${p.name}は牛久沼のカッパに相撲で負け、${fmt(v)}をとられた`}
-    log(msg,true);render();banner(NPCS[k].n+'があらわれた',msg);say(msg);await sleep(D*3.5)}}
+    log(msg,true);render();banner(NPCS[k].n+'があらわれた',msg);say(msg);
+    if(got.length&&!p.cpu){await sleep(D*1.6);await cardScene(p,i,got,NPCS[k].n+'から')}else await sleep(D*3.5)}}
 /* モール505を通ると、なおやが出てくる */
 async function naoyaMeet(p,i){
   let sub,card=null;
   if(Math.random()<.4&&p.cards.length<MAXCARDS){card=pick(['super','tokkyu','tokkyu','kyuko','rinrin','gama','kessan']);p.cards.push(card);sub=`なおやが「${CARDS[card].n}」をくれた`}
   else{const v=300*S.year+rnd(2,8)*100;p.money+=v;pop(i,'＋'+fmt(v),true);sub=`なおやがとれたて野菜を差し入れてくれた。売ったら${fmt(v)}になった`}
   log(sub,true);render();
-  await movie('naoya',{i,card:!!card,line:pick(['なおや「いらっしゃい！ 505横丁へようこそ！」','なおや「いいね！ 今日もがんばってるね！」','なおや「とれたて野菜、持ってって！」']),sub})}
+  await movie('naoya',{i,card:!!card,line:pick(['なおや「いらっしゃい！ 505横丁へようこそ！」','なおや「いいね！ 今日もがんばってるね！」','なおや「とれたて野菜、持ってって！」']),sub});
+  await cardScene(p,i,[card],'なおやから')}
 function shopCards(){const pool=[...new Set(CARD_POOL)],out=[];while(out.length<4){const c=pick(pool);if(!out.includes(c))out.push(c)}return out}
 async function shop(p,i,n){
   const ps=PROPS[n]||[],cs=CARD_SHOPS.has(N[n].n)?shopCards():[],sold=new Set();
@@ -1530,7 +1682,8 @@ async function endMonth(){
     render();if(cam.mode!=='ov'){cam.mode='follow';camGo(nd.x,nd.y,baseS())}
     banner(`${m}月 ${ev.t}`,ev.m);say(`${m}月 ${ev.t}！ ${ev.m}`);await sleep(D*3.5)}
   if(Math.random()<.4){const msg=pick(INCIDENTS)(m);
-    if(msg){log('号外：'+msg,true);render();banner('号外',msg);say('号外！ '+msg);await sleep(D*3.5)}}}
+    if(msg){log('号外：'+msg,true);render();banner('号外',msg);say('号外！ '+msg);await sleep(D*3.5)}
+    for(const [p,i,c] of CARD_Q.splice(0))await cardScene(p,i,[c],'号外')}}
 function table(rows,heads){return `<div class="tblwrap"><table><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`}
 async function settle(){
   const rows=S.players.map((p,i)=>{const inc=income(i);p.money+=inc;
@@ -1585,7 +1738,7 @@ function start(data){
   if(data&&data.s){try{S=JSON.parse(data.s);resume=!!(S&&S.v===V&&S.players&&!S.over&&S.dest>=0)}catch(e){resume=false}}
   if(!resume)S=demoState();
   render();camGo(N[S.players[S.turn].pos].x,N[S.players[S.turn].pos].y,baseS(),true);main(resume)}
-window.__game={get S(){return S},N,adj,SI,cam,routes,bfs,PROP_NODES,setOv,movie};
+window.__game={get S(){return S},N,adj,SHOPS,SI,cam,routes,bfs,PROP_NODES,setOv,movie};
 try{window.claude?.hot?.snapshot?.(()=>({s:saved}))}catch(e){}
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 </script>
