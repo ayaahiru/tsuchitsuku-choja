@@ -7,7 +7,7 @@
 <style>html,body{margin:0;height:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
-<title>つちつく沿線長者</title>
+<title>めざせ！沿線の顔</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
 <style>
@@ -762,7 +762,7 @@ input,select{font:inherit;font-weight:700;color:var(--ink);background:#fff;borde
   <header class="top">
     <div class="brand">
       <p>土浦・つくば すごろくドライブ</p>
-      <h1>つちつく沿線長者</h1>
+      <h1>めざせ！沿線の顔</h1>
     </div>
   </header>
   <div class="hud">
@@ -1962,7 +1962,7 @@ async function titleScreen(){
   const el=$('#title');
   for(;;){const cur=ACC.cur(),sv=savedGame();
     el.innerHTML=`<div class="tbox"><div class="tart">${titleArt()}</div>
-      <div class="tsign"><p class="tsub">土浦・つくば すごろくドライブ</p><h1 class="tlogo">つちつく沿線長者</h1>
+      <div class="tsign"><p class="tsub">土浦・つくば すごろくドライブ</p><h1 class="tlogo">めざせ！沿線の顔</h1>
       <div class="tline"><span>◀ つちうら</span><span>つくば ▶</span></div></div>
       <p class="tacc">${cur?`アカウント: <b>${esc(cur.name)}</b> <small>${cur.games}戦${cur.wins}勝</small>`:'アカウント: <b>ゲスト</b> <small>アカウントを作ると戦績が残ります</small>'}</p>
       <div class="tbtns"><button class="btn pri big" data-t="start">ゲームをはじめる</button>${sv?`<button class="btn big" data-t="cont">つづきから <small>${sv.year}年目</small></button>`:''}
@@ -2200,10 +2200,10 @@ const KAMI={
  /* いつでも: 会長の抜き打ち視察 */
  async shisatsu(){let bi=0,bv=-1;S.players.forEach((p,i)=>{const a=p.money+propAssets(i);if(a>bv){bv=a;bi=i}});const p=S.players[bi];
   const v=Math.max(300,Math.min(3000,Math.round(Math.max(0,p.money)*.1/10)*10));pay(p,bi,v);pop(bi,'−'+fmt(v),false);
-  const sub=`いちばんの長者${p.name}が、視察の対応で${fmt(v)}を払った`;
+  const sub=`いちばんのお金持ち${p.name}が、視察の対応で${fmt(v)}を払った`;
   log(`紙芝居「会長の抜き打ち視察」：${sub}`,true);render();
   await movie('kami',{img:'p_office',title:'会長の抜き打ち視察',color:'#e5484d',mood:'bad',page:'その6',left:tomiFig('point','shout'),ls:.8,right:bigPiece(bi),rs:.9,say:'はいだめー！',bx:180,
-   line:'とみじゅん会長が、いちばんの長者の会社に抜き打ちでやってきた',sub})},
+   line:'とみじゅん会長が、いちばんのお金持ちの会社に抜き打ちでやってきた',sub})},
  /* まれに: 会長の大盤振る舞い */
  async furumai(){const v=yen(1000);S.players.forEach((p,i)=>{p.money+=v;pop(i,'＋'+fmt(v),true)});
   const sub=`全員が${fmt(v)}ずつもらった`;
