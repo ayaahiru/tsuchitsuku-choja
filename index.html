@@ -698,14 +698,17 @@ input,select{font:inherit;font-weight:700;color:var(--ink);background:#fff;borde
 @media (max-width:520px){.mgintro,.mgres,.mggama{flex-direction:column;text-align:center}.mgintro img,.mgres img,.mggama img{width:56%}.mgintro ul{text-align:left}.mgpear{width:30%}.mgpear svg{width:100%;height:auto}.mgbud img{width:110px;height:110px}.mghand{width:66px;height:66px;font-size:40px}}
 @media (prefers-reduced-motion:reduce){.mgbob,.mgrise,.mgres.good img{animation:none}}
 
-/* ---- 情報を隠す(スマホで地図を広く見る) ---- */
-.camctl{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+/* ---- 情報を隠す(右上のボタン) ---- */
 .app.noinfo .top,.app.noinfo .left,.app.noinfo .right{display:none}
-.app.noinfo .hud{opacity:.9}
+#infoBtn{position:absolute;z-index:5;top:8px;right:max(10px,env(safe-area-inset-right,0px));font-size:12px;padding:3px 10px;white-space:nowrap}
 #infoBtn.on{background:var(--ink);color:var(--sun)}
-@media (max-width:820px){.app.noinfo .hud{top:6px}}
-@media (max-width:600px){.camctl{grid-template-columns:1fr;gap:4px}.camctl .btn.cb{padding:1px 6px}}
-
+@media (min-width:821px){.right{top:44px;max-height:calc(100% - 166px)}}
+@media (max-width:820px){
+  #infoBtn{top:6px;right:max(6px,env(safe-area-inset-right,0px));padding:2px 7px;font-size:11px}
+  #infoBtn .ib1{display:none}
+  .hud{right:54px}
+}
+@media (max-width:470px){.top{display:none}}
 /* ---- できごとはタップするまで消えない ---- */
 #banner.stay{animation:bin .45s cubic-bezier(.2,.9,.3,1.1) both;z-index:13}
 @keyframes bin{from{transform:translateX(-105%)}}
@@ -748,13 +751,14 @@ input,select{font:inherit;font-weight:700;color:var(--ink);background:#fff;borde
       <p class="pipnote"><b>町の札の小さな丸</b>は物件の数です。灰色はまだ売れ残り、色つきはその色のオーナーが持っている物件。全部同じ色になったら<b>独占</b>(収益2倍)。</p>
     </section>
   </aside>
+  <button class="btn cb" id="infoBtn" type="button" aria-pressed="false"><span class="ib1">情報を</span><span class="ib2">隠す</span></button>
   <div class="console">
     <div id="dice"><div class="die q">?</div></div>
     <div class="ctl">
       <p id="status">準備中…</p>
       <div id="actions"></div>
     </div>
-    <div class="camctl"><button class="btn cb" id="ovBtn" type="button">全体図</button><button class="btn cb" id="hereBtn" type="button">現在地</button><button class="btn cb" id="sndBtn" type="button" aria-pressed="true">音あり</button><button class="btn cb" id="infoBtn" type="button" aria-pressed="false">情報を隠す</button></div>
+    <div class="camctl"><button class="btn cb" id="ovBtn" type="button">全体図</button><button class="btn cb" id="hereBtn" type="button">現在地</button><button class="btn cb" id="sndBtn" type="button" aria-pressed="true">音あり</button></div>
   </div>
 </div>
 
@@ -1711,14 +1715,19 @@ const SCN={
 };
 const MV_MS={big:3800,nap:2800,leave:3400};
 async function movie(kind,o){
-  const el=$('#movie'),l1=o.line||'',l2=o.sub||'',bus=SND.scene();
-  el.innerHTML=`<svg viewBox="0 0 960 540" role="img" aria-label="${esc(l1+' '+l2)}">${DEFS}${SCN[kind](o)}${VIG}${capSvg(l1,l2)}</svg><span class="skip">タップでつぎへ ▶</span>`;
+  const el=$('#movie'),l1=o.line||'',l2=o.sub||'',bus=SND.scene(),auto=autoAdv(o);
+  el.innerHTML=`<svg viewBox="0 0 960 540" role="img" aria-label="${esc(l1+' '+l2)}">${DEFS}${SCN[kind](o)}${VIG}${capSvg(l1,l2)}</svg><span class="skip">${auto?'タップでとばす':'タップでつぎへ ▶'}</span>`;
   el.hidden=false;el.classList.remove('out');if(kind==='big')el.firstElementChild.classList.add('quake');
   say(`${l1} ${l2}`);
   if(kind==='card'||kind==='hanabi'||kind==='dish'||(kind==='kami'&&o.good)){SND.happy(.7)}else if(kind==='kami'){SND.boing(.8)}else if(kind==='naoya'||(kind==='mise'&&o.good))SND.happy(.7);else if(kind==='leave'){SND.boom();SND.boing(1.2)}else if(kind==='mise'){SND.boing(.6)}else if(kind!=='nap'){SND.buzz(.62);if(kind==='big')SND.boom()}
-  await tapOrWait(el,MV_MS[kind]||3300);SND.cut(bus);
+  await tapOrWait(el,(MV_MS[kind]||3300)*1.3,auto);SND.cut(bus);
   el.classList.add('out');await sleep(220);el.hidden=true;el.innerHTML=''}
-function tapOrWait(el,ms){return new Promise(r=>{let t=0;const t0=performance.now();const done=()=>{clearTimeout(t);el.removeEventListener('click',tap);r()},tap=()=>{if(performance.now()-t0>350)done()};if(window.__autoTap)t=setTimeout(done,ms);el.addEventListener('click',tap)})}
+function tapOrWait(el,ms,auto){return new Promise(r=>{let t=0;const t0=performance.now();const done=()=>{clearTimeout(t);el.removeEventListener('click',tap);r()},tap=()=>{if(performance.now()-t0>350)done()};if(window.__autoTap||auto)t=setTimeout(done,ms);el.addEventListener('click',tap)})}
+/* CPU だけが関わる演出は自動で進む。人が関わるものはタップで進む */
+const allCpu=()=>{try{return !!(S&&S.players&&S.players.every(q=>q.cpu))}catch(e){return false}};
+function autoAdv(o){if(allCpu())return true;let st;try{st=S}catch(e){return false}if(!st||!st.players)return false;
+  const inv=[o&&o.i,o&&o.j].filter(k=>typeof k==='number'&&st.players[k]);if(inv.some(k=>!st.players[k].cpu))return false;
+  const cur=st.players[st.turn];return !!(cur&&cur.cpu)}
 
 /* ---------- 目的地の発表: ルーレットで決めて、カメラで見に行く ---------- */
 async function roulette(dest,from){
@@ -1853,7 +1862,7 @@ function goalSvg(p,i,n,note){
    ${VIG}<rect class="gl-flash" width="960" height="540" fill="#fff"/>`}
 async function goalScene(p,i,n,bonus,note=''){
   const el=$('#movie'),bus=SND.scene();
-  el.innerHTML=`<svg viewBox="0 0 960 540" role="img" aria-label="${esc(p.name)}が${esc(N[n].n)}に到着。到着祝い金${fmt(bonus)}">${goalSvg(p,i,n,note)}</svg><span class="skip">タップでつぎへ ▶</span>`;
+  el.innerHTML=`<svg viewBox="0 0 960 540" role="img" aria-label="${esc(p.name)}が${esc(N[n].n)}に到着。到着祝い金${fmt(bonus)}">${goalSvg(p,i,n,note)}</svg><span class="skip">${p.cpu?'タップでとばす':'タップでつぎへ ▶'}</span>`;
   el.hidden=false;el.classList.remove('out');
   say(`${p.name}が目的地の${N[n].n}に到着！ 到着祝い金${fmt(bonus)}`);
   let done=false;const t0=performance.now(),T=[],later=(ms,f)=>T.push(setTimeout(()=>{if(!done)f()},ms));
@@ -1867,7 +1876,7 @@ async function goalScene(p,i,n,bonus,note=''){
       if(k>=1){amt.classList.add('done');SND.ching();return}await sleep(45)}});
   await new Promise(r=>{let auto=0;const fin=()=>{if(done)return;done=true;el.removeEventListener('click',tap);clearTimeout(auto);r()},
     tap=()=>{if(performance.now()-t0>800)fin()};
-    el.addEventListener('click',tap);if(window.__autoTap)auto=setTimeout(fin,p.cpu?6400:12000)});
+    el.addEventListener('click',tap);if(window.__autoTap||p.cpu||allCpu())auto=setTimeout(fin,p.cpu?7000:12000)});
   T.forEach(clearTimeout);SND.cut(bus);amt.textContent='＋'+fmt(bonus);
   el.classList.add('out');await sleep(220);el.hidden=true;el.innerHTML=''}
 /* 地図の上でも、着いた駅に光の輪を出す */
@@ -2262,7 +2271,7 @@ async function choiceEvent(p,i,E){
     ci=+(await modal(E.t,body,E.ch.map((c,k)=>({id:String(k),label:'ABC'[k]+'：'+c.l,pri:true}))))}
   const c=E.ch[ci],o=wpick(c.o),r=o[1](x);render();
   log(`${E.t}：${p.name}は「${c.l}」を選んだ。${r.t}`,true);
-  if(p.cpu){say(`${E.t}：${p.name}は「${c.l}」。${r.t}`);await banner(E.t,`${p.name}「${c.l}」→ ${r.t}`,E.img)}
+  if(p.cpu){say(`${E.t}：${p.name}は「${c.l}」。${r.t}`);await banner(E.t,`${p.name}「${c.l}」→ ${r.t}`,E.img,true)}
   else{
     if(r.good)SND.happy(.7);else SND.boing(.7);
     const face=r.mood?ART[r.mood]:pic;
@@ -2445,7 +2454,7 @@ const CARD_FX={
  async hijack(p,i,arg,foe){const t=await pickRivalProp(p,i,arg);if(!t){say('買い取れる物件がなかった');return}
    const v=Math.round(t.pr[1]*1.5);if(p.money<v){say('お金がたりない');p.cards.push('hijack');return}
    p.money-=v;S.players[t.o].money+=v;S.own[t.k]=i;log(`${p.name}が${S.players[t.o].name}の「${t.pr[0]}」を${fmt(v)}で買い取った`,true);render();
-   await banner('買収成立！',`${S.players[t.o].name}の「${t.pr[0]}」が${p.name}のものに`,'p_deal');if(monopoly(t.n)===i)await monoShow(p,i,t.n)},
+   await banner('買収成立！',`${S.players[t.o].name}の「${t.pr[0]}」が${p.name}のものに`,'p_deal',p.cpu&&S.players[t.o].cpu);if(monopoly(t.n)===i)await monoShow(p,i,t.n)},
  async kenta(p,i){const k=stepToward(p,4);log(`${p.name}はケンタに電話して、${where(p.pos)}まで送ってもらった`,true);render();camFollow(p.pos,true);
    await movie('kenta',{i,say:'送りますよ！',line:'ケンタ「もしもし！ いま行きます！」',sub:k?`${where(p.pos)}まで送ってもらった`:'もう目的地のそばだった'})},
  async heli(p,i,arg){const dd=bfs(S.dest);let n;
@@ -2540,7 +2549,7 @@ async function buyoutOffer(p,i,n,j,o,v){const q=S.players[o],pr=PROPS[n][j];let 
   else{const r=await modal('ライバルから買収の申し出',`<div class="story"><img class="sti" src="${PANEL.p_deal}" alt=""><div class="stl"><p>${esc(p.name)}がやってきた。</p><p>「${esc(pr[0])}(${esc(N[n].n)})を、<b>${fmt(v)}</b>で売ってくれないか？」</p><p class="note">買った値段は${fmt(pr[1])}。売ればすぐ現金、断れば物件はそのまま。値上げを要求すると、2倍で決まるか交渉決裂。</p></div></div>`,
     [{id:'sell',label:'売る',pri:true},{id:'no',label:'ことわる',pri:true},{id:'up',label:'値上げを要求',pri:true}]);
     if(r==='up'){if(Math.random()<.5&&p.money>=pr[1]*2){v=pr[1]*2;ok=true;say(`${p.name}「…わかった、2倍出そう」`)}else{ok=false;say(`${p.name}「それなら結構だ！」 交渉決裂`)}}else ok=r==='sell'}
-  if(ok){p.money-=v;q.money+=v;S.own[n+'-'+j]=i;log(`${p.name}が${q.name}から「${pr[0]}」を${fmt(v)}で買収した`,true);render();await banner('買収成立',`${q.name}の「${pr[0]}」が${p.name}のものに`,'p_deal');if(monopoly(n)===i)await monoShow(p,i,n)}
+  if(ok){p.money-=v;q.money+=v;S.own[n+'-'+j]=i;log(`${p.name}が${q.name}から「${pr[0]}」を${fmt(v)}で買収した`,true);render();await banner('買収成立',`${q.name}の「${pr[0]}」が${p.name}のものに`,'p_deal',p.cpu&&q.cpu);if(monopoly(n)===i)await monoShow(p,i,n)}
   else{log(`${p.name}は${q.name}に「${pr[0]}」の買収をもちかけたが、ことわられた`);if(q.cpu){say(`${q.name}は${p.name}の買収をことわった`);await sleep(D)}}}
 
 /* ---------- 決算ショー: グラフつき ---------- */
@@ -2615,7 +2624,7 @@ async function roulette(dest,from){
     +(ps.length?`<div class="rlm"><span>物件${ps.length}件・${fmt(Math.min(...ps.map(p=>p[1])))}から買える</span></div>`:'')
     +S.players.map((p,k)=>({p,k,d:dd[p.pos]})).sort((a,b)=>a.d-b.d).map(o=>`<span class="rpc"><i style="background:${COLORS[o.k]}"></i>${esc(o.p.name)} あと${o.d}</span>`).join('');
   await sleep(800);el.classList.add('info');
-  await tapOrWait(el,2800);el.hidden=true;el.className='';SND.cut(g)}
+  await tapOrWait(el,3600,allCpu());el.hidden=true;el.className='';SND.cut(g)}
 async function announceDest(from,first){
   const d=bfs(from);let c=PROP_NODES.filter(n=>n!==S.dest&&d[n]>=(first?12:15)&&d[n]<=(first?30:32));
   if(!c.length)c=PROP_NODES.filter(n=>n!==S.dest&&d[n]>=6);
@@ -2633,11 +2642,12 @@ const EV_IMG=[[/マラソン/,'p_marathon'],[/入学|引っ越し|新生活|TX�
  [/万灯会/,'l_buddha'],[/稲刈り|れんこん/,'p_farm'],[/ワイン/,'l_winery'],[/花火/,'p_hanabi'],[/カレー/,'f_curry'],[/忘年会/,'p_party'],[/初詣/,'p_shrine'],
  [/梅まつり/,'l_ume'],[/ひな|雛/,'l_makabe']];
 const evImg=t=>{const h=EV_IMG.find(([r])=>r.test(t));return h?h[1]:null};
-function banner(t,sub,img){const b=$('#banner'),src=img?(PANEL[img]||ART[img]):null;
+function banner(t,sub,img,auto){const b=$('#banner'),src=img?(PANEL[img]||ART[img]):null;auto=auto||window.__autoTap||allCpu();
   if(banner.res){const r=banner.res;banner.res=null;r()}
-  b.innerHTML=(src?`<img class="bimg" src="${src}" alt="">`:'')+`<div class="btx"><b>${esc(t)}</b><span>${esc(sub)}</span>${window.__autoTap?'':'<small class="btap">タップでつぎへ ▶</small>'}</div>`;b.classList.toggle('wimg',!!src);
+  b.innerHTML=(src?`<img class="bimg" src="${src}" alt="">`:'')+`<div class="btx"><b>${esc(t)}</b><span>${esc(sub)}</span>${auto?'':'<small class="btap">タップでつぎへ ▶</small>'}</div>`;b.classList.toggle('wimg',!!src);
   b.hidden=false;b.classList.remove('go','stay','leave');void b.offsetWidth;clearTimeout(banner.t);
-  if(window.__autoTap){b.classList.add('go');banner.t=setTimeout(()=>{b.hidden=true},src?3400:2700);return sleep(10)}
+  if(auto){const ms=window.__autoTap?(src?3400:2700):(src?4800:3800);b.style.animationDuration=ms/1000+'s';b.classList.add('go');banner.t=setTimeout(()=>{b.hidden=true},ms);return sleep(window.__autoTap?10:ms)}
+  b.style.animationDuration='';
   b.classList.add('stay');let ct=document.getElementById('bcatch');if(!ct){ct=document.createElement('div');ct.id='bcatch';ct.setAttribute('aria-label','タップでつぎへ');document.body.append(ct)}
   ct.hidden=false;const t0=performance.now();
   return new Promise(res=>{const fin=()=>{ct.hidden=true;ct.onclick=null;b.classList.remove('stay');b.classList.add('leave');setTimeout(()=>{if(!banner.res&&b.classList.contains('leave'))b.hidden=true},300);res()};
@@ -3023,7 +3033,7 @@ function mgApply(p,i,r,G){const out=[];
 
 async function miniGame(p,i,key){
   const G=MG[key];if(!G)return;
-  if(p.cpu){const r=G.cpu();const s=mgApply(p,i,r,G);say(`【${G.n}】${p.name}は${r.t}。${s}`);await banner(G.n,`${p.name}は${r.t}。${s}`,G.img);return}
+  if(p.cpu){const r=G.cpu();const s=mgApply(p,i,r,G);say(`【${G.n}】${p.name}は${r.t}。${s}`);await banner(G.n,`${p.name}は${r.t}。${s}`,G.img,true);return}
   SND.chime();const g=mgUI(G.n);let r;
   try{
     g.st.innerHTML=`<div class="mgintro"><img src="${mgPic(G.img)}" alt=""><div><p class="mglead">${esc(G.lead)}</p><ul>${G.rules.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>`;
@@ -3039,7 +3049,7 @@ async function miniGame(p,i,key){
 
 /* ---------- 情報を隠すボタン: 名前札・できごと・凡例を消して地図を広く ---------- */
 (function(){const b=$('#infoBtn'),app=document.querySelector('.app');
-  const set=on=>{app.classList.toggle('noinfo',on);b.classList.toggle('on',on);b.textContent=on?'情報を表示':'情報を隠す';b.setAttribute('aria-pressed',String(on));try{localStorage.setItem('tsuchitsuku-noinfo',on?'1':'0')}catch(e){}};
+  const set=on=>{app.classList.toggle('noinfo',on);b.classList.toggle('on',on);b.querySelector('.ib2').textContent=on?'表示':'隠す';b.setAttribute('aria-label',on?'情報を表示':'情報を隠す');b.setAttribute('aria-pressed',String(on));try{localStorage.setItem('tsuchitsuku-noinfo',on?'1':'0')}catch(e){}};
   let on=false;try{on=localStorage.getItem('tsuchitsuku-noinfo')==='1'}catch(e){}set(on);
   b.addEventListener('click',()=>set(!app.classList.contains('noinfo')))})();
 
@@ -3222,7 +3232,7 @@ async function meet(p,i,route){
     else{const v=Math.max(300,Math.round(Math.max(p.money,0)*.1/10)*10);pay(p,i,v);pop(i,'−'+fmt(v),false);msg=`${p.name}は牛久沼のカッパに相撲で負け、${fmt(v)}をとられた`}
     log(msg,true);render();
     if(k==='hanabi'||k==='kappa'){await movie(k,{i,line:k==='hanabi'?'花火師の親方「今年の玉も上出来だ、持ってけ！」':'カッパ「はっけよーい、のこった！」',sub:msg});await cardScene(p,i,got,NPCS[k].n+'から');continue}
-    say(msg);await banner(NPCS[k].n+'があらわれた',msg);
+    say(msg);await banner(NPCS[k].n+'があらわれた',msg,null,p.cpu);
     if(got.length&&!p.cpu)await cardScene(p,i,got,NPCS[k].n+'から')}}
 /* モール505を通ると、なおやが出てくる */
 async function naoyaMeet(p,i){
