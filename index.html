@@ -971,7 +971,7 @@ const NPCS={
    x:'<path class="ol" style="stroke-width:1.4" d="M11 -18 l2.2 4.3 4.3 2.2 -4.3 2.2 -2.2 4.3 -2.2 -4.3 -4.3 -2.2 4.3 -2.2 Z" fill="#ffd23f"/>'},
  sennin:{n:'ガマ仙人',ch:'仙',bg:'#6aa84f',fg:'#fff',good:true,start:'筑波山神社',d:'とみじゅん会長を追い払い、ガマの油をさずける',
    x:'<circle class="b" cx="-7" cy="-12" r="4.5" fill="#6aa84f"/><circle class="b" cx="7" cy="-12" r="4.5" fill="#6aa84f"/><path class="ol" d="M-6 11 Q0 24 6 11 Z" fill="#fff"/>'},
- naoya:{n:'なおや',ch:'',bg:'#ff8a3d',fg:'#fff',good:true,fixed:true,start:'モール505',d:'お調子者。つまらないYouTubeと農家をやっている。モール505にぴったり止まると会える。だれかが移動を終えるたびに10%の確率で飛び出してきて企画に巻きこむ',
+ naoya:{n:'なおや',ch:'',bg:'#ff8a3d',fg:'#fff',good:true,fixed:true,start:'モール505',d:'お調子者。つまらないYouTubeと農家をやっている。モール505にぴったり止まると会える。だれかが移動を終えるたびに15%の確率で飛び出してきて企画に巻きこむ',
    x:'<circle class="ol" style="stroke-width:1.4" cy="1" r="9.5" fill="#f0c39b"/><path d="M-9.5 -1 Q-10 -9 -6 -10.5 L-5 -14 L-2 -11.5 L0 -14.6 L2 -11.5 L5 -14 L6 -10.5 Q10 -9 9.5 -1 Q7 -6.5 0 -7 Q-7 -6.5 -9.5 -1 Z" fill="#1f1a2e"/><path d="M-5.5 .5 Q-3.5 -2.2 -1.5 .5 M1.5 .5 Q3.5 -2.2 5.5 .5" stroke="#1f1a2e" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M-4.5 3.8 Q0 9.4 4.5 3.8 Z" fill="#fff" stroke="#1f1a2e" stroke-width="1"/>'},
  kenta:{n:'ケンタ',ch:'K',bg:'#2a66d4',fg:'#fff',good:true,start:'荒川沖',d:'同じマスにぴったり止まると電話一本で助けてくれる(会長を追い払う・送迎・ピンチに資金)',x:''},
  kappa:{n:'牛久沼のカッパ',ch:'河',bg:'#17a673',fg:'#fff',good:false,start:'牛久沼',d:'同じマスにぴったり止まると相撲をとらされ、所持金の1割をとられる',
@@ -1978,8 +1978,8 @@ async function titleScreen(){
       <li><b>カード</b>は自分の番に「カードを使う」ボタンから、サイコロの前に使えます。札マス・店マス・カード売り場・花火師の親方・なおやから手に入ります。</li>
       <li>地図の家の形のマスは、沿線の実在のお店や名所の<b>店マス</b>です。止まると、そのお店ならではのできごとが起こります(中身は毎回ランダム)。</li>
       <li>マスのイベントや、なおや・ケンタ・花火師などのキャラクターは(なおやはモール505)、そのマスに<b>ぴったり止まったとき</b>だけ起きます。</li>
-      <li>だれかが移動を終えるたびに、10%の確率で<b>なおや</b>が飛び出してきて企画に巻きこみます。</li>
-      <li>−マスでは40%で<b>赤字イベント</b>(地上げ屋・乗っ取り・火事・詐欺・税務調査など)が起こり、お金や物件を失います。</li>
+      <li>だれかが移動を終えるたびに、15%の確率で<b>なおや</b>が飛び出してきて企画に巻きこみます。</li>
+      <li>マスに関係なく、移動のあとに<b>ランダムイベント</b>が起こることがあります。宝くじ当選やテレビ取材などのいいこともあれば、地上げ屋・乗っ取り・火事・詐欺などでお金や物件を大きく失うこともあります。</li>
       <li>とりついた会長は毎回20%で<b>暴走族時代のとみじゅん</b>に変身し、画面が暗くなります。変身中はとりつかれた人の番の終わりに毎回理不尽なことが起き、20%でもとの会長にもどります。</li>
       <li>所持金が0以下になると、30%で<b>ケンタ</b>が味方につき、番の終わりに「これでがんばってよ！」とカードや少しのお金をくれます(そのあと40%で帰ります)。</li>
       <li>紫の「遊」マスはミニゲーム(れんこん掘り・ワカサギ釣り・梨の目利き・花火・帆引き船レース・ガマの口上・大仏じゃんけん・カッパ相撲・ヒルクライム・福引き)。ぴったり止まるとちょうせんできます。なおやが出てきたときも、たまに(10%)「なおやの再生回数予想」に。</li>
@@ -2056,11 +2056,11 @@ function storefront(s){const C=MCAT[s.cat]||MCAT.shop,nm=s.n;
 function miseVal(v){return Math.round(v*(1+.5*(S.year-1))*(.8+Math.random()*.5)/10)*10}
 async function miseEvent(p,i,n){
   if(N[n].mise.sp){await shokuEvent(p,i,n);await stampRally(p,i);return}
-  const s=N[n].mise,C=MCAT[s.cat]||MCAT.shop;let e=pick(C.ev);{const bad=C.ev.filter(x=>x.k==='minus');if(bad.length&&e.k!=='minus'&&Math.random()<.16)e=pick(bad)}
+  const s=N[n].mise,C=MCAT[s.cat]||MCAT.shop;let e=pick(C.ev);{const bad=C.ev.filter(x=>x.k==='minus');const good=C.ev.filter(x=>x.k==='plus');if(e.k==='minus'&&good.length&&Math.random()<.45)e=pick(good)}
   if(e.k==='card'&&p.cards.length>=MAXCARDS)e=C.ev.find(x=>x.k==='plus')||e;
   fame(i,1);const line=e.t.replace('{s}',s.n);let sub,good=true,gotC=null;
   if(e.k==='plus'){const v=miseVal(e.v);p.money+=v;pop(i,'＋'+fmt(v),true);sub=`${p.name}は${fmt(v)}を手に入れた`}
-  else if(e.k==='minus'){const v=miseVal(e.v);good=false;
+  else if(e.k==='minus'){const v=lossV(p,miseVal(e.v));good=false;
     if(p.cards.includes('gama')){useCard(p,'gama');sub='出費しかけたが、ガマの油で帳消しにした'}else{pay(p,i,v);pop(i,'−'+fmt(v),false);sub=`${p.name}は${fmt(v)}を払った`}}
   else if(e.k==='card'){const c=gotC=drawCard(p);sub=c?`${p.name}は「${CARDS[c].n}」を手に入れた`:'カードは6枚までしか持てなかった'}
   else if(e.k==='skip'){good=false;p.skip=(p.skip||0)+1;sub=`${p.name}は次の番が1回休み`}
@@ -2199,7 +2199,7 @@ const KAMI={
    line:'宇宙センターで試験ロケットに乗せてもらった',sub,good:1})},
  /* いつでも: 会長の抜き打ち視察 */
  async shisatsu(){let bi=0,bv=-1;S.players.forEach((p,i)=>{const a=p.money+propAssets(i);if(a>bv){bv=a;bi=i}});const p=S.players[bi];
-  const v=Math.max(300,Math.min(3000,Math.round(Math.max(0,p.money)*.1/10)*10));pay(p,bi,v);pop(bi,'−'+fmt(v),false);
+  const v=lossV(p,Math.max(300,Math.min(3000,Math.round(Math.max(0,p.money)*.1/10)*10)));pay(p,bi,v);pop(bi,'−'+fmt(v),false);
   const sub=`いちばんのお金持ち${p.name}が、視察の対応で${fmt(v)}を払った`;
   log(`紙芝居「会長の抜き打ち視察」：${sub}`,true);render();
   await movie('kami',{img:'p_office',title:'会長の抜き打ち視察',color:'#e5484d',mood:'bad',page:'その6',left:tomiFig('point','shout'),ls:.8,right:bigPiece(bi),rs:.9,say:'はいだめー！',bx:180,
@@ -2278,7 +2278,7 @@ Object.assign(CARD_LOOK,{tx:['ETC','#e5484d','いどう'],kyuko:['油','#2f8fe0'
 /* ---------- 小さな道具 ---------- */
 const wpick=a=>{const t=a.reduce((s,o)=>s+o[0],0);let r=Math.random()*t;for(const o of a){if((r-=o[0])<0)return o}return a[a.length-1]};
 const eG=(x,v)=>{v=yen(v);x.p.money+=v;pop(x.i,'＋'+fmt(v),true);return `${fmt(v)}を手に入れた`};
-const eL=(x,v)=>{v=yen(v);if(x.p.cards.includes('gama')){useCard(x.p,'gama');return 'ガマの油で出費を帳消しにした'}pay(x.p,x.i,v);pop(x.i,'−'+fmt(v),false);return `${fmt(v)}を払った`};
+const eL=(x,v)=>{v=lossV(x.p,yen(v));if(x.p.cards.includes('gama')){useCard(x.p,'gama');return 'ガマの油で出費を帳消しにした'}pay(x.p,x.i,v);pop(x.i,'−'+fmt(v),false);return `${fmt(v)}を払った`};
 const eC=(x,pool)=>{if(x.p.cards.length>=MAXCARDS)return 'カードがいっぱいで受け取れなかった';const c=pick(pool||CARD_POOL);x.p.cards.push(c);x.cards.push(c);return `「${CARDS[c].n}」を手に入れた`};
 const eGold=x=>eC(x,GOLD_POOL);
 const eB=(x,n)=>{x.p.boost=(x.p.boost||0)+n;return `次の番は${n}マス多く進める`};
@@ -2428,9 +2428,9 @@ async function tomiAct(p,i){
     await movie('tomigood',{i,mood:'tomi_sad',title:'お守りが光った！',say:'うぐぐ…',line:'会長「…今日のところは見逃してあげる」',sub});return}
   const r=Math.random(),big=S.year>=2&&Math.random()<.06+lv*.05,mul=1+lv*.25,mine=Object.keys(S.own).filter(k=>S.own[k]===i);
   let kind,line,sub,prop;
-  if(big){const v=Math.round(Math.max(p.money,0)*(.3+lv*.04)/10)*10+yen(500);pay(p,i,v);kind='big';line=tomiLine('big');sub=`${p.name}は${fmt(v)}を没収された`}
+  if(big){const v=lossV(p,Math.round(Math.max(p.money,0)*(.3+lv*.04)/10)*10+yen(500),1.5);pay(p,i,v);kind='big';line=tomiLine('big');sub=`${p.name}は${fmt(v)}を没収された`}
   else if(r<.12){kind='nap';line='「むにゃ…はいだめー…」 会長は寝言を言っている';sub='今月はおとがめなし'}
-  else if(r<.46){const v=Math.round(Math.max(200*S.year,Math.max(p.money,0)*rnd(5,12)/100)*mul/10)*10;pay(p,i,v);kind='steal';line=tomiLine('steal');sub=`${p.name}の財布から${fmt(v)}を抜きとった`}
+  else if(r<.46){const v=lossV(p,Math.round(Math.max(200*S.year,Math.max(p.money,0)*rnd(5,12)/100)*mul/10)*10,1.5);pay(p,i,v);kind='steal';line=tomiLine('steal');sub=`${p.name}の財布から${fmt(v)}を抜きとった`}
   else if(r<.64&&mine.length){const k=pick(mine),[n,j]=k.split('-').map(Number),pr=PROPS[n][j],half=Math.round(pr[1]/2);delete S.own[k];p.money+=half;prop=pr[0];
     kind='sell';line=tomiLine('sell');sub=`${p.name}の「${pr[0]}」を勝手に売りはらった(半額の${fmt(half)}が入った)`}
   else if(r<.78&&p.cards.length){const lost=p.cards.splice(rnd(0,p.cards.length-1),lv>=2?2:1).map(c=>CARDS[c].n);kind='cards';line=tomiLine('cards');sub=`${p.name}の「${lost.join('」「')}」を捨てられた`}
@@ -3172,9 +3172,12 @@ const SURP={
 /* ---------- 赤字イベント・暴走族時代とみじゅん・味方ケンタ ---------- */
 const mineOf=i=>Object.keys(S.own).filter(k=>S.own[k]===i).map(k=>{const [n,j]=k.split('-').map(Number);return {k,n,j,pr:PROPS[n][j]}});
 const r10=v=>Math.max(0,Math.round(v/10)*10);
+/* マイナスの金額はプラスの約3倍に。ただし手持ちがあるときは9割までにおさえる(もともとそれ以上なら元の額) */
+const LOSS=5.5;
+function lossV(p,v,mul=LOSS){let w=v*mul;if(p&&p.money>0)w=Math.min(w,Math.max(v,p.money*.9));return r10(w)}
 const rivals=i=>S.players.map((q,k)=>k).filter(k=>k!==i);
 /* お金を失う(ガマの油を持っていれば1回だけふせげる) */
-function loseM(p,i,v,gamaOk){v=r10(v);if(gamaOk&&p.cards.includes('gama')){useCard(p,'gama');return -1}pay(p,i,v);pop(i,'−'+fmt(v),false);return v}
+function loseM(p,i,v,gamaOk){v=lossV(p,v);if(gamaOk&&p.cards.includes('gama')){useCard(p,'gama');return -1}pay(p,i,v);pop(i,'−'+fmt(v),false);return v}
 const gamaMsg=`${'ガマの油'}で被害を帳消しにした`;
 
 /* 赤字イベント: −マスに止まると40%でこちらになる */
@@ -3204,9 +3207,9 @@ async function disaster(p,i){const m=mineOf(i),ok=DIS.filter(d=>(!d.prop||m.leng
   await movie('saigai',{i,...o})}
 const frame=(img,x,y,w,h,rot=0)=>`<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="${-w/2-10}" y="${-h/2-10}" width="${w+20}" height="${h+20}" rx="10" fill="#fff" stroke="${K}" stroke-width="6"/><image href="${PANEL[img]||ART[img]}" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/></g>`;
 const stampSvg=(t,c='#e5484d',fs=58)=>{const w=[...t].length*fs+60;return `<g transform="rotate(-10)"><rect x="${-w/2}" y="-50" width="${w}" height="100" rx="14" fill="rgba(255,255,255,.88)" stroke="${c}" stroke-width="10"/><text class="mvd" font-size="${fs}" fill="${c}" text-anchor="middle" dominant-baseline="central">${esc(t)}</text></g>`};
-SCN.saigai=o=>bgSvg('big')+ttl(o.title,'#93182a')+at(250,430,bigPiece(o.i),'mv-shake')
+SCN.saigai=o=>bgSvg(o.good?'good':'big')+ttl(o.title,o.good?'#17a673':'#93182a')+at(250,430,bigPiece(o.i),o.good?'mv-yay':'mv-shake')
   +(o.img?at(670,230,frame(o.img,0,0,330,250,3),'mv-in-r'):'')
-  +at(o.img?660:620,o.img?380:250,stampSvg(o.stamp,'#e5484d',fsz(o.stamp,58,420)),'mv-stamp');
+  +at(o.img?660:620,o.img?380:250,stampSvg(o.stamp,o.good?'#17a673':'#e5484d',fsz(o.stamp,58,420)),'mv-stamp');
 MV_MS.saigai=3600;
 
 /* 暴走族時代とみじゅん: ふつうの会長は毎回20%で変身。変身中はとりついた人の番の終わりに毎回理不尽なことをして、20%でもとに戻る */
@@ -3231,7 +3234,7 @@ const BOSO=[
    return {say:'半分よこせ',stamp:'半分！',line:'「ガソリン代、半分よこせ」',sub:`${p.name}は${fmt(v)}を持っていかれた`}}},
  {w:2,f:(p,i)=>{const d=bfs(S.dest);let far=p.pos,fv=-1;PROP_NODES.forEach(n=>{if(n!==S.dest&&d[n]>fv){fv=d[n];far=n}});p.pos=far;p.skip=(p.skip||0)+2;
    return {say:'海まで走るぞ',stamp:'爆走！',fling:1,line:'「海まで走るぞ！ 後ろに乗れ！」',sub:`夜どおし連れ回されて${where(p.pos)}まで来てしまった。次の番から2回休み`}}},
- {w:2,f:(p,i)=>{let tot=0;S.players.forEach((q,k)=>{if(k===i)return;const v=r10(Math.max(yen(300),Math.max(q.money,0)*.1));pay(q,k,v);pop(k,'−'+fmt(v),false);tot+=v});
+ {w:2,f:(p,i)=>{let tot=0;S.players.forEach((q,k)=>{if(k===i)return;const v=lossV(q,Math.max(yen(300),Math.max(q.money,0)*.1));pay(q,k,v);pop(k,'−'+fmt(v),false);tot+=v});
    const v=loseM(p,i,Math.max(yen(800),Math.max(p.money,0)*.25));
    return {say:'カンパな',stamp:'カンパ！',line:'「沿線のみんな、カンパよろしく！ 特にキミ！」',sub:`全員がカンパを取られた。${p.name}はいちばん多い${fmt(v)}を取られた`}}},
  {w:2,f:(p,i)=>{const v=loseM(p,i,yen(rnd(25,40)*100));
@@ -3272,7 +3275,7 @@ async function kentaAlly(p,i){if(S.kally!==i)return;let sub,cs=[];
 
 /* ---------- マイナスの割合を3割くらいに ---------- */
 /* 3択イベント: どの選択肢にも「まさかの出費」がまざる(全体の重みの GBAD_W 倍) */
-const GBAD_W=.22;
+const GBAD_W=.03;
 const GBAD=[
  R('帰り道でタイヤがパンクした',0,x=>eL(x,rnd(6,14)*100)),
  R('浮かれて財布を落としてしまった',0,x=>eL(x,rnd(8,16)*100)),
@@ -3315,6 +3318,44 @@ function picShow(t,sub,src,auto){let el=document.getElementById('pic');
     banner.res=fin;el.onclick=()=>{if(performance.now()-t0<350)return;banner.res=null;fin()};
     if(auto)picShow.t=setTimeout(()=>{if(banner.res===fin)banner.res=null;fin()},window.__autoTap?10:4800)})}
 
+/* ---------- CPUはカードがあれば積極的に使う(ふだんの判断で使わないときの追加ルール) ---------- */
+function cpuCardAgg(p,i){const dd=bfs(S.dest),d=dd[p.pos],has=c=>p.cards.includes(c),inc=income(i);
+  const others=rivals(i);if(!others.length)return null;
+  const rich=others.slice().sort((a,b)=>S.players[b].money-S.players[a].money)[0];
+  const near=others.slice().sort((a,b)=>dd[S.players[a].pos]-dd[S.players[b].pos])[0];
+  if(has('kinimo'))return {c:'kinimo'};
+  if(has('meishi')&&S.tomi===i)return {c:'meishi',foe:rich};
+  if(has('kappate')&&S.players[rich].money>0)return {c:'kappate',foe:rich};
+  if(has('tax')&&others.some(k=>S.players[k].money>0))return {c:'tax'};
+  if(has('haidame'))return {c:'haidame',foe:rich};
+  if(has('kaminari'))return {c:'kaminari',foe:near};
+  if(has('tome')&&!S.players[near].skip)return {c:'tome',foe:near};
+  if(has('tow'))return {c:'tow',foe:near};
+  if(has('oroshi')&&others.some(k=>dd[S.players[k].pos]<d))return {c:'oroshi'};
+  if(has('hijack')&&Object.values(S.own).some(o=>o!==i)&&p.money>=2000)return {c:'hijack'};
+  if(has('kessan')&&inc>0)return {c:'kessan'};
+  if((has('dbl')||has('machi'))&&inc>0)return {c:has('dbl')?'dbl':'machi'};
+  if(d>=2){if(has('navi'))return {c:'navi'};if(has('kenta'))return {c:'kenta'};}
+  if(has('heli')&&d>=6){const n=PROP_NODES.filter(n=>n!==S.dest).sort((a,b)=>dd[a]-dd[b])[0];if(dd[n]<d)return {c:'heli',node:n}}
+  if(has('tx')){const n=TX_NODES.slice().sort((a,b)=>dd[a]-dd[b])[0];if(dd[n]<d&&dd[n]>0)return {c:'tx',node:n}}
+  if(d>=3){for(const c of ['f1','super','tokkyu','kyuko'])if(has(c))return {c}}
+  if(has('rinrin')&&d>=1)return {c:'rinrin',steps:Math.min(6,d)};
+  return null}
+
+/* ---------- ランダムイベント: マスに関係なく、だれかが移動を終えるたびに起こる ---------- */
+const RANDEV_P=.16,RANDEV_GOOD=.72;
+const LUCKY=[
+ {w:3,f:(p,i)=>{const v=yen(rnd(8,19)*100);p.money+=v;pop(i,'＋'+fmt(v),true);return {title:'宝くじが当たった',img:'p_gold',stamp:'当選！',line:'「…あれ？ この番号、当たってる！」',sub:`${p.name}は${fmt(v)}を手に入れた`}}},
+ {w:3,f:(p,i)=>{const v=yen(rnd(4,10)*100);p.money+=v;pop(i,'＋'+fmt(v),true);fame(i,1);return {title:'落とし物を届けた',img:'p_gift',stamp:'お礼！',line:'「財布を届けてくれて、ありがとうございます！」',sub:`お礼に${fmt(v)}をもらった`}}},
+ {w:2,f:(p,i)=>{const v=yen(rnd(6,12)*100);p.money+=v;pop(i,'＋'+fmt(v),true);fame(i,2);return {title:'地元テレビの取材',img:'p_tv',stamp:'放送！',line:'「沿線で話題の社長さんに、お話をうかがいます！」',sub:`放送で会社が話題に。${fmt(v)}の売り上げアップ`}}},
+ {w:3,f:(p,i)=>{const v=yen(rnd(4,8)*100);p.money+=v;pop(i,'＋'+fmt(v),true);return {title:'フリマで大当たり',img:'p_sale',stamp:'完売！',line:'「倉庫のガラクタ、ぜんぶ売れました！」',sub:`${fmt(v)}を手に入れた`}}},
+ {w:2,f:(p,i)=>{const v=yen(rnd(6,11)*100);p.money+=v;pop(i,'＋'+fmt(v),true);return {title:'道の駅で野菜が完売',img:'p_fruit',stamp:'完売！',line:'「れんこんもメロンも、ぜんぶ売り切れです！」',sub:`${fmt(v)}を手に入れた`}}},
+ {w:2,f:(p,i)=>{const v=yen(rnd(7,15)*100);p.money+=v;pop(i,'＋'+fmt(v),true);return {title:'昔買った株が値上がり',img:'p_news',stamp:'急騰！',line:'「忘れてた株が、10倍になってる！」',sub:`売って${fmt(v)}を手に入れた`}}}
+];
+async function lucky(p,i){const o=wpick(LUCKY.map(l=>[l.w,l]))[1].f(p,i);log(`${o.title}：${o.sub}`,true);render();if(!p.cpu)SND.happy(.7);
+  await movie('saigai',{i,good:1,...o})}
+async function randomEvent(p,i){camFollow(p.pos,true);if(Math.random()<RANDEV_GOOD)await lucky(p,i);else await disaster(p,i)}
+
 /* ---------- ゲーム進行 ---------- */
 function pay(p,i,amt){p.money-=amt;
   if(p.money<0){const mine=Object.keys(S.own).filter(k=>S.own[k]===i).map(k=>{const [n,j]=k.split('-').map(Number);return {k,n,j,pr:PROPS[n][j]}}).sort((a,b)=>a.pr[1]-b.pr[1]);
@@ -3324,11 +3365,11 @@ function useCard(p,c){p.cards.splice(p.cards.indexOf(c),1)}
 function blow(i){S.players.forEach((q,k)=>{if(k!==i)q.pos=pick(PROP_NODES.filter(n=>n!==S.dest&&n!==q.pos))});
   log(`筑波おろしが吹き荒れ、${S.players[i].name}以外の全員がどこかの駅へ飛ばされた`,true)}
 function applyStation(name,pct){const node=SI[name];let any=false;(PROPS[node]||[]).forEach((pr,j)=>{const o=S.own[node+'-'+j];if(o===undefined)return;any=true;
-  const v=Math.round(pr[1]*Math.abs(pct)/100);if(pct>0)S.players[o].money+=v;else pay(S.players[o],o,v)});return any}
+  const v=Math.round(pr[1]*Math.abs(pct)/100);if(pct>0)S.players[o].money+=v;else pay(S.players[o],o,lossV(S.players[o],v))});return any}
 /* 号外: 月ごとに一定の確率で起きる。null を返したら何も起きない */
 const INCIDENTS=[
  ()=>{const p=pick(S.players),v=rnd(10,30)*100;p.money+=v;return `${p.name}が商店街の福引きで特賞！ ${fmt(v)}を手に入れた`},
- m=>{if(!(m===12||m<=2))return null;S.players.forEach((p,i)=>pay(p,i,300));return '筑波おろしで冷えこみ、全員が暖房費300万円を払った'},
+ m=>{if(!(m===12||m<=2))return null;S.players.forEach((p,i)=>pay(p,i,r10(300*LOSS)));return `筑波おろしで冷えこみ、全員が暖房費${fmt(r10(300*LOSS))}を払った`},
  ()=>applyStation('土浦',8)?'TX土浦延伸のうわさで地価が上がり、土浦の物件オーナーに臨時収入':null,
  ()=>applyStation('土浦',6)?'テレビで土浦の横丁グルメが紹介され、土浦の物件オーナーに臨時収入':null,
  ()=>applyStation('土浦港',10)?'霞ヶ浦でわかさぎが大漁。土浦港の物件オーナーに臨時収入':null,
@@ -3340,10 +3381,10 @@ const INCIDENTS=[
  ()=>applyStation('筑波大学',8)?'雑誌のラーメン特集で学園の店が紹介され、筑波大学の物件オーナーに臨時収入':null,
  ()=>applyStation('おおつ野',-8)?'カモがれんこん田を荒らし、おおつ野の物件オーナーに被害':null,
  ()=>applyStation('筑波山頂',-6)?'強風でロープウェイが運休。筑波山頂の物件オーナーに損失':null,
- ()=>{const i=rnd(0,S.players.length-1),p=S.players[i];pay(p,i,200);return `${p.name}の自転車がりんりんロードでパンク。修理代200万円`},
+ ()=>{const i=rnd(0,S.players.length-1),p=S.players[i];pay(p,i,r10(200*LOSS));return `${p.name}の自転車がりんりんロードでパンク。修理代${fmt(r10(200*LOSS))}`},
  ()=>{const p=[...S.players].sort((a,b)=>a.money-b.money)[0];p.money+=2000;return `所持金がいちばん少ない${p.name}に創業支援の補助金2000万円`},
  ()=>{let bi=-1,bv=0;S.players.forEach((p,i)=>{const a=propAssets(i);if(a>bv){bv=a;bi=i}});if(bi<0)return null;
-   const v=Math.round(bv*.03/10)*10;pay(S.players[bi],bi,v);return `物件をいちばん持つ${S.players[bi].name}に固定資産税${fmt(v)}`},
+   const v=lossV(S.players[bi],Math.round(bv*.03/10)*10);pay(S.players[bi],bi,v);return `物件をいちばん持つ${S.players[bi].name}に固定資産税${fmt(v)}`},
  ()=>{const p=pick(S.players),c=drawCard(p);if(c)CARD_Q.push([p,S.players.indexOf(p),c]);return c?`${p.name}がガマの油売りの口上を最後まで聞いて「${CARDS[c].n}」をもらった`:null},
  ()=>{const p=pick(S.players);if(S.dest<0)return null;const d=bfs(S.dest);let c=p.pos;for(let s=0;s<3&&d[c]>1;s++)c=adj[c].slice().sort((a,b)=>d[a]-d[b])[0];
    if(c===p.pos)return null;p.pos=c;return `${p.name}が親切な軽トラに乗せてもらい、${where(c)}まで進んだ`}
@@ -3405,9 +3446,10 @@ async function takeTurn(i){
   let dice=1,steps=null;
   if(!p.cpu&&S.players.filter(q=>!q.cpu).length>1)banner(`${p.name}の番`,'ほかの人は画面をゆずってください');
   const others=S.players.map((q,k)=>k).filter(k=>k!==i);
+  let used=0;
   for(;;){
     let c,arg={};
-    if(p.cpu){say(`${p.name}の番`);await sleep(D);const r=cpuCard2(p,i)||cpuCard(p,i);if(!r)break;c=r.c;arg=r}
+    if(p.cpu){say(`${p.name}の番`);await sleep(D);const r=cpuCard2(p,i)||cpuCard(p,i)||(used<3?cpuCardAgg(p,i):null);if(!r)break;c=r.c;arg=r;used++}
     else{
       const btns=[{id:'roll',label:'サイコロを振る',pri:true,big:true},{id:'cards',label:'カードを使う',sub:p.cards.length?`${p.cards.length}枚`:'0枚',big:true,dis:!p.cards.length}];
       c=await ask(`${p.name}の番です。目的地は${N[S.dest].n}(あと${bfs(S.dest)[p.pos]}マス)`,btns);
@@ -3442,8 +3484,8 @@ async function takeTurn(i){
   await meet(p,i,[p.pos]);
   await land(p,i);
   await tomiAct(p,i);
-  /* だれかが移動を終えるたびに10%で、なおやが飛び出してくる(モール505で会ったばかりなら出ない) */
-  if(!NMET&&Math.random()<.1)await naoyaPop(p,i);
+  /* だれかが移動を終えるたびに15%で、なおやが飛び出してくる(モール505で会ったばかりなら出ない) */
+  {const r=Math.random();if(!NMET&&r<.15)await naoyaPop(p,i);else if(r>=.15&&r<.15+RANDEV_P)await randomEvent(p,i)}
   await kentaAlly(p,i);
   await kentaCheck();
   render();
@@ -3461,7 +3503,6 @@ async function land(p,i){
   if(node.t==='plus'){
     let v=rnd(3,10)*100*(1+(S.year-1)*.5);if(season===7||season===8)v*=1.5;v=Math.round(v/10)*10;p.money+=v;
     log(`${p.name}は${where(n)}で${fmt(v)}を手に入れた`);pop(i,'＋'+fmt(v),true);say(`${where(n)}の＋マス：${fmt(v)}の収入！`);await sleep(D*1.6)}
-  else if(node.t==='minus'&&Math.random()<.4){await disaster(p,i);return}
   else if(node.t==='minus'){
     let v=rnd(2,8)*100*(1+(S.year-1)*.6);if(season===12||season<=2)v*=1.5;v=Math.round(v/10)*10;
     if(p.cards.includes('gama')){useCard(p,'gama');log(`${p.name}は${where(n)}で出費しかけたが、ガマの油で帳消しにした`);say('−マス：ガマの油が効いて出費なし！')}
@@ -3496,7 +3537,7 @@ async function meet(p,i,route){
     else if(k==='sennin'){const had=S.tomi===i;if(had)S.tomi=-1;const room=p.cards.length<MAXCARDS;if(room){p.cards.push('gama');got=['gama']}
       msg=`ガマ仙人が${p.name}${had?'からとみじゅん会長を追い払い':'をねぎらい'}${room?'、ガマの油をさずけた':'、去っていった'}`;
       if(had){log(msg,true);render();await movie('leave',{i,line:'ガマ仙人「喝っ！」 会長「ひぃ〜、今日はこれくらいにしといてやる！」',sub:msg});await cardScene(p,i,got,'ガマ仙人から');continue}}
-    else{const v=Math.max(300,Math.round(Math.max(p.money,0)*.1/10)*10);pay(p,i,v);pop(i,'−'+fmt(v),false);msg=`${p.name}は牛久沼のカッパに相撲で負け、${fmt(v)}をとられた`}
+    else{const v=lossV(p,Math.max(300,Math.round(Math.max(p.money,0)*.1/10)*10));pay(p,i,v);pop(i,'−'+fmt(v),false);msg=`${p.name}は牛久沼のカッパに相撲で負け、${fmt(v)}をとられた`}
     log(msg,true);render();
     if(k==='hanabi'||k==='kappa'){await movie(k,{i,line:k==='hanabi'?'花火師の親方「今年の玉も上出来だ、持ってけ！」':'カッパ「はっけよーい、のこった！」',sub:msg});await cardScene(p,i,got,NPCS[k].n+'から');continue}
     say(msg);await banner(NPCS[k].n+'があらわれた',msg,null,p.cpu);
@@ -3537,7 +3578,7 @@ async function endMonth(){
   for(const k in NPCS){if(NPCS[k].fixed)continue;let c=S.npc[k],pv=-1;for(let s=rnd(2,4);s>0;s--){const o=adj[c].filter(n=>n!==pv),nx=pick(o.length?o:adj[c]);pv=c;c=nx}S.npc[k]=c}
   const m=MONTHS[S.mi],pool=EVENTS.filter(e=>e.mo===m);
   const kami=(await kamiMonth(m))||(await tomiMonth());
-  if(!kami&&pool.length){const ev=Math.random()<.4?badMonthEv(m):pick(pool),any=applyStation(ev.st,ev.pct),nd=N[SI[ev.st]];
+  if(!kami&&pool.length){const ev=Math.random()<.1?badMonthEv(m):pick(pool),any=applyStation(ev.st,ev.pct),nd=N[SI[ev.st]];
     log(`${m}月 ${ev.t}：${ev.m}${any?`(${ev.st}の物件オーナーに${ev.pct>0?'臨時収入':'出費'})`:''}`,true);
     render();if(cam.mode!=='ov'){cam.mode='follow';camGo(nd.x,nd.y,baseS())}
     say(`${m}月 ${ev.t}！ ${ev.m}`);await banner(`${m}月 ${ev.t}`,ev.m,evImg(ev.t))}
