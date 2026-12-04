@@ -931,6 +931,57 @@ h3.cshop small{flex:1 1 180px}
   /* 画像つきお知らせ */
   #pic{padding:10px 8px 8px}
 }
+
+/* ===== スマホ: 文字をひとまわり小さく・はみ出し対策 ===== */
+@media (max-width:600px){
+  body{font-size:13.5px;line-height:1.55}
+  .sheet h2{font-size:16px;padding:10px 14px}
+  #mBody{gap:10px;padding:12px 12px 4px}
+  #mBtns{padding:8px 12px 14px}
+  #mBtns .btn{font-size:14.5px;padding:7px 14px;min-height:42px}
+  .btn{font-size:13.5px}
+  .how{font-size:13px;line-height:1.6;padding-left:1.2em}
+  .note,.sheet small{font-size:11.5px}
+  .big{font-size:23px}
+  /* タイトル */
+  .tlogo{font-size:clamp(28px,8.4vw,40px)}
+  .tbtns .btn.big{font-size:18px;padding:10px 26px}
+  .tbtns .btn{font-size:13.5px;padding:7px 14px}
+  .tacc{font-size:12.5px;margin:12px 0 10px}
+  .tnote{font-size:11px}
+  .tbtns{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.tbtns .btn.big{flex:1 1 100%}.tbtns .btn:not(.big){flex:1 1 0;min-width:0;white-space:nowrap}
+  /* 操作欄 */
+  #status{font-size:12.5px}
+  #actions .btn.turnb{font-size:14.5px;min-height:42px}
+  .camctl .btn.cb{font-size:11px}
+  /* イベント */
+  .story .sti{width:auto;height:min(30vh,220px);max-width:80%}
+  .stl p{font-size:13.5px;margin-bottom:4px}
+  .sres img{width:min(110px,32%)}
+  .sres p,.sresl{font-size:14px}
+  .cpoffer{font-size:19px}
+  .imom b{font-size:17px}
+  /* 表(決算・エンディング) */
+  table{font-size:12px}
+  th,td{padding:6px 4px}
+  th{font-size:10px;letter-spacing:0}
+  tbody tr:first-child td{font-size:13.5px}
+  td small{display:block;font-size:10px;line-height:1.2}
+  .settle h3,.sth{font-size:13px}
+  /* 投資 */
+  .stk .sth b{font-size:14px}
+  .asc b{font-size:13.5px}
+  .cfm .cfw{font-size:15px}.cfm dd{font-size:15px}.cfm dd.aft{font-size:18px}
+  .cshop{font-size:14px}
+  /* ミニゲーム */
+  .mgmsg{font-size:13.5px}.mgbt .btn{font-size:14px}.mgbt .btn.mgbig{font-size:17px;padding:9px 26px}
+  .mgres .mggain{font-size:15px}.mgwords .btn{font-size:14px}.mgvs{font-size:22px}
+  .mgch b,.mgch .mgviews{font-size:13.5px}.mgviews i{font-size:17px}
+  /* なおや配信・ゆうま等の画面 */
+  .twstat b{font-size:14px}.twbar .btn{font-size:13.5px}.twbar .btn.pri{font-size:15px}
+  .docchi figcaption b:first-child{font-size:13.5px}
+  .sign b{font-size:15px}.calbox b{font-size:14px}
+}
 </style>
 
 <div class="app">
