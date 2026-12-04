@@ -892,6 +892,45 @@ input,select{font:inherit;font-weight:700;color:var(--ink);background:#fff;borde
 #modal>.sheet,#saveDlg>.sheet{margin:auto 0;flex:none}
 h3.cshop{flex-wrap:wrap;align-items:baseline;gap:2px 8px}
 h3.cshop small{flex:1 1 180px}
+
+/* ===== スマホ優先レイアウト(幅600px以下) ===== */
+@media (max-width:600px){
+  .top{display:none}
+  .hud{left:8px;right:auto;top:6px}
+  /* プレイヤーは横1列、はみ出たら横スクロール */
+  .left{top:54px;left:6px;right:6px;pointer-events:auto}
+  #players{flex-wrap:nowrap;overflow-x:auto;gap:5px;scrollbar-width:none;padding:2px 2px 4px}
+  #players::-webkit-scrollbar{display:none}
+  .pc{flex:0 0 auto;min-width:112px;max-width:150px;padding:2px 7px 3px}
+  .pc .pn{font-size:11.5px;white-space:nowrap}.pc .mny{font-size:13px;white-space:nowrap}
+  .pc{min-width:136px}.pc *{white-space:nowrap}
+  /* 情報パネル: 横並びのタブ。開くと幅いっぱい */
+  .right{top:104px;left:6px;right:6px;width:auto;flex-direction:row;flex-wrap:wrap;gap:5px;max-height:calc(100% - 330px);overflow:visible}
+  .fold{flex:1 1 0;padding:4px 8px;min-width:0}
+  .foldh{font-size:10.5px;letter-spacing:.05em;white-space:nowrap}
+  .fold.open{flex:1 1 100%;order:2;max-height:42vh;overflow-y:auto;background:rgba(29,23,54,.95)}
+  .fold:not(.open) #log,.fold:not(.open) #cast,.fold:not(.open) .legend,.fold:not(.open) .pipnote{display:none}
+  .fold.open #cast li{font-size:12px;grid-template-columns:34px 1fr}
+  .fold.open #log{max-height:none}
+  .fold.open #log li{font-size:12px}
+  /* 下の操作欄 */
+  .console{left:6px;right:6px;width:auto;transform:none;bottom:max(6px,env(safe-area-inset-bottom,0px));padding:6px 8px;max-height:48%}
+  #status{font-size:13px;line-height:1.45}
+  #dice{align-self:flex-start}
+  .camctl .btn.cb{font-size:11.5px;padding:3px 9px}
+  /* セットアップ */
+  .setrow{grid-template-columns:20px minmax(0,1fr) minmax(0,1fr);row-gap:4px}
+  .setrow input{grid-column:2/4}
+  .setrow select:first-of-type{grid-column:2}
+  .field{flex-wrap:wrap;gap:4px 10px}.field label{flex:1 1 100%}.field select{min-width:150px}
+  /* ダイアログは画面いっぱい近くまで */
+  #modal{padding:10px 8px}
+  .sheet{width:100%;border-radius:16px}
+  #mBtns .btn{flex:1 1 auto;min-height:44px}
+  .sheet h2{font-size:18px}
+  /* 画像つきお知らせ */
+  #pic{padding:10px 8px 8px}
+}
 </style>
 
 <div class="app">
@@ -1635,7 +1674,8 @@ function renderPlayers(){
     <div class="ps">${esc(where(p.pos))}・物件${fmt(propOnly(i))}${invVal(i)?`・投資${fmt(invVal(i))}`:''}・札${p.cards.length}</div>
     ${p.cards.length?`<div class="cds">${p.cards.map(c=>`<span class="cd">${CARDS[c].n}</span>`).join('')}</div>`:''}
   </div>`).join('')}
-document.querySelectorAll('.foldh').forEach(b=>b.addEventListener('click',()=>b.parentElement.classList.toggle('open')));
+document.querySelectorAll('.foldh').forEach(b=>b.addEventListener('click',()=>{const f=b.parentElement,on=!f.classList.contains('open');
+  if(matchMedia('(max-width:600px)').matches)document.querySelectorAll('.fold.open').forEach(x=>x!==f&&x.classList.remove('open'));f.classList.toggle('open',on)}));
 const NPC_OFF=[[-40,-4],[40,-4],[-40,-34],[40,-34]];
 const npcIcon=k=>{const c=NPCS[k];return HEAD[k]?`<circle class="b" r="14" fill="${c.bg}"/>${headImg(k,12.5)}`:`<circle class="b" r="13.5" fill="${c.bg}"/>${c.x}<text fill="${c.fg}">${c.ch}</text>`};
 function renderNpcs(){
@@ -4143,5 +4183,3 @@ window.__game={get S(){return S},N,adj,SHOPS,SI,cam,camGo,render,routes,bfs,PROP
 try{window.claude?.hot?.snapshot?.(()=>({s:saved}))}catch(e){}
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 </script>
-</body>
-</html>
