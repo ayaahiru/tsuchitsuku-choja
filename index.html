@@ -833,6 +833,65 @@ input,select{font:inherit;font-weight:700;color:var(--ink);background:#fff;borde
 .stchb i{font-style:normal;color:var(--muted);font-size:13px}
 #mBtns:empty{display:none}
 #mBody:has(.stch){padding-bottom:20px}
+
+/* セーブ */
+#saveTag{font-size:9px;color:var(--muted);font-weight:800;text-align:center;line-height:1.15;min-height:10px;white-space:nowrap;width:0;min-width:100%;overflow:visible}
+#saveTag.flash{animation:svflash 1.4s ease-out}
+@keyframes svflash{0%{color:#17865f;transform:scale(1.15)}100%{color:var(--muted);transform:none}}
+#saveDlg{position:fixed;inset:0;z-index:40;background:rgba(15,11,32,.72);display:grid;place-items:center;overflow-y:auto;padding:16px}
+#saveDlg[hidden]{display:none}
+.sdbody{display:flex;flex-direction:column;gap:12px;padding:16px 20px 20px}
+.sdlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.sdlist li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;background:#fff;border:2px solid var(--mist);border-radius:12px}
+.sdlist li>span:first-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sdlist small{font-size:12px;color:var(--muted);font-weight:700;line-height:1.4}
+.sdb{display:flex;gap:6px;flex:none}
+.sdb .btn,.sdfoot .btn{font-size:14px;padding:6px 14px}
+.sdfoot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+
+@media (max-width:600px){
+  .console{flex-wrap:wrap;row-gap:6px}
+  .camctl{flex-direction:row;order:-1;width:100%;justify-content:flex-end;align-items:center;gap:6px}
+  #saveTag{width:auto;min-width:0;margin-right:auto;order:-1}
+  #saveTag br{display:none}
+}
+
+/* 投資: カード型(スマホでも1行が詰まらない) */
+.stks{display:flex;flex-direction:column;gap:8px}
+.stk{background:#fff;border:2px solid var(--mist);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;gap:3px}
+.stk .sth{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.stk .sth b{font-size:16px}
+.stk .ipr{font-family:var(--display);white-space:nowrap}
+.stk .ipr small{font-family:var(--body);font-weight:900;font-size:11px;margin-left:4px}.stk .ipr small.up{color:var(--good)}.stk .ipr small.dn{color:var(--red)}
+.stk .own{font-size:12px;font-weight:900;color:var(--good)}
+.stk .stf{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px}
+.stk .sq{font-size:13px;font-weight:700;white-space:nowrap}
+.stk .ibt{display:flex;gap:6px;flex-wrap:nowrap;margin-left:auto}
+.stk .ibt .btn{padding:3px 10px;font-size:13px;white-space:nowrap}
+.assets{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.asc{background:#fff;border:2px solid var(--mist);border-radius:10px;padding:5px 8px;display:flex;flex-direction:column;min-width:0}
+.asc small{font-size:11px;color:var(--muted);font-weight:800}.asc b{font-family:var(--display);font-weight:400;font-size:15px;white-space:nowrap}
+.asc.tot{background:#fff4c2;border-color:#ffb400}.asc.neg b,.cfm .neg{color:var(--red)}
+.asrank{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;font-weight:800;color:var(--muted)}
+.asrank li{display:flex;align-items:center;gap:4px}.asrank li.me{color:var(--ink)}.asrank em{font-style:normal}.asrank b{color:var(--ink)}
+.cfm .cfw{font-size:18px;font-weight:900;margin:0}
+.cfm dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:4px 0;background:#fff;border:2px solid var(--mist);border-radius:12px;padding:10px 14px}
+.cfm dt{font-weight:800;color:var(--muted)}.cfm dd{margin:0;text-align:right;font-family:var(--display);font-size:18px;white-space:nowrap}
+.cfm dd.aft{font-size:22px;color:var(--good)}
+@media (max-width:600px){
+  .assets{grid-template-columns:repeat(2,1fr)}.asc.tot{grid-column:1/-1}
+  .stk .ibt .btn{padding:3px 8px;font-size:12.5px}
+  #mBody{padding:14px 14px 6px}#mBtns{padding:10px 14px 16px}.sheet h2{padding:12px 16px}
+  #actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  #actions .btn.turnb{white-space:nowrap;font-size:16px;padding:8px 6px;max-width:none;min-height:44px}
+  #actions .btn.turnb.pri{grid-column:1/-1}
+  #actions .btn.turnb small{display:inline;margin-left:4px}
+}
+/* 縦に長いダイアログの上が切れないように(中央寄せは余白があるときだけ) */
+#modal,#saveDlg{display:flex;flex-direction:column;align-items:center}
+#modal>.sheet,#saveDlg>.sheet{margin:auto 0;flex:none}
+h3.cshop{flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+h3.cshop small{flex:1 1 180px}
 </style>
 
 <div class="app">
@@ -874,12 +933,12 @@ input,select{font:inherit;font-weight:700;color:var(--ink);background:#fff;borde
       <p id="status">準備中…</p>
       <div id="actions"></div>
     </div>
-    <div class="camctl"><button class="btn cb" id="ovBtn" type="button">全体図</button><button class="btn cb" id="hereBtn" type="button">現在地</button><button class="btn cb" id="sndBtn" type="button" aria-pressed="true">音あり</button></div>
+    <div class="camctl"><button class="btn cb" id="ovBtn" type="button">全体図</button><button class="btn cb" id="hereBtn" type="button">現在地</button><button class="btn cb" id="sndBtn" type="button" aria-pressed="true">音あり</button><button class="btn cb" id="saveBtn" type="button">セーブ</button><small id="saveTag" aria-live="polite"></small></div>
   </div>
 </div>
 
 <div id="title" hidden></div>
-<div id="town" hidden></div>
+
 <div id="roul" hidden><div class="rbox" role="status" aria-live="polite"><small>つぎの目的地は…</small><div class="rwin"><b id="rname">—</b></div><p id="rsub"></p></div></div>
 <div id="movie" hidden></div>
 <div id="modal" hidden>
@@ -2056,12 +2115,12 @@ async function titleScreen(){
       <div class="tline"><span>◀ つちうら</span><span>つくば ▶</span></div></div>
       <p class="tacc">${cur?`アカウント: <b>${esc(cur.name)}</b> <small>${cur.games}戦${cur.wins}勝</small>`:'アカウント: <b>ゲスト</b> <small>アカウントを作ると戦績が残ります</small>'}</p>
       <div class="tbtns"><button class="btn pri big" data-t="start">ゲームをはじめる</button>${sv?`<button class="btn big" data-t="cont">つづきから <small>${sv.year}年目</small></button>`:''}
-      <button class="btn big tbtown" data-t="town">まちづくり</button><button class="btn" data-t="acc">${cur?'アカウント切りかえ':'アカウント作成'}</button><button class="btn" data-t="how">あそびかた</button></div>
+      ${hasAnySave()?'<button class="btn" data-t="data">セーブデータ</button>':''}<button class="btn" data-t="acc">${cur?'アカウント切りかえ':'アカウント作成'}</button><button class="btn" data-t="how">あそびかた</button></div>
       <p class="tnote">1台の画面を順番にまわして、2〜4人で対戦できます(CPUとも遊べます)。<br>とみじゅん会長に「はいだめー！」と言われないよう、沿線いちばんの人気者「沿線の顔」をめざそう。</p></div>`;
     el.style.setProperty('--tbg',`url(${PANEL.title})`);el.hidden=false;
     const r=await new Promise(res=>{el.onclick=e=>{const b=e.target.closest('[data-t]');if(b){el.onclick=null;res(b.dataset.t)}}});
     if(r==='acc'){el.hidden=true;await accountScreen();continue}
-    if(r==='town'){el.hidden=true;await townScreen(cur?cur.id:null);continue}
+    if(r==='data'){el.hidden=true;const s=await loadScreen();if(s){S=s;return 'cont'}continue}
     if(r==='how'){el.hidden=true;await modal('あそびかた',`<ol class="how"><li><b>目的</b>：「沿線の顔」をめざします。最後に「にぎわい★＋総資産1000万円ごとに1pt」の合計がいちばん多い人の勝ちです。★は、目的地に一番乗り(+5)、駅の独占(+5)、スタンプラリー達成(+3)、ミニゲームで賞品(+2)、名所めぐり・店マス・物件を買う・イベントでいい結果(各+1)でたまります。暴走族時代のとみじゅんにからまれると-1。</li><li>「サイコロを振る」で出た目の数だけ、行きたい方向の地図をタップして1マスずつ進みます。</li>
       <li>発表された<b>目的地</b>にサイコロの目<b>ぴったり</b>で止まると到着です(通りすぎるだけでは着きません)。一番乗りで到着祝い金。続けて着くと連続ボーナス。</li>
       <li>止まった駅で<b>物件</b>を買うと、毎年3月の決算で収益が入ります。駅の物件を全部持つと収益2倍。</li>
@@ -2077,8 +2136,7 @@ async function titleScreen(){
       <li>紫の「遊」マスはミニゲーム(れんこん掘り・ワカサギ釣り・梨の目利き・花火・帆引き船レース・ガマの口上・大仏じゃんけん・カッパ相撲・ヒルクライム・福引き)。ぴったり止まるとちょうせんできます。なおやが出てきたときも、たまに(10%)「なおやの再生回数予想」に。</li>
       <li>月の終わりには、ときどき<b>紙芝居</b>が始まります(花火大会・帆引き船・筑波おろし・会長の視察など)。</li>
       <li>店マスに止まるたびに<b>スタンプ</b>がたまり、3つで賞品。★の店は協賛店のデモで、試食会とクーポン(見本)が出ます。</li>
-      <li>自分の番に<b>投資</b>ボタンから、沿線の会社の<b>株</b>を売り買いしたり、<b>新しい事業</b>を始めたりできます。株価は毎月動き、配当と事業の利益は毎年3月の決算で入ります(事業は赤字や倒産もあります)。</li>
-      <li>タイトルの<b>まちづくり</b>では、自分だけの町を育てられます。道路で駅とつなぎ、住宅・商店・工場・公園などを建てると人口がふえます。すごろくの結果に応じてまち資金と「1年すすめる券」が届き、町が大きくなるほど次のすごろくでスタート資金やカードがもらえます。</li></ol>`,[{id:'ok',label:'わかった',pri:true}]);continue}
+      <li>自分の番に<b>投資</b>ボタンから、沿線の会社の<b>株</b>を売り買いしたり、<b>新しい事業</b>を始めたりできます。株価は毎月動き、配当と事業の利益は毎年3月の決算で入ります(事業は赤字や倒産もあります)。事業には6月・9月・12月の終わりに<b>四半期イベント</b>があり、選んだ結果がその年の利益や倒産リスクに効きます。</li></ol>`,[{id:'ok',label:'わかった',pri:true}]);continue}
     el.hidden=true;
     if(r==='cont'&&sv){S=sv;return 'cont'}
     return 'start'}}
@@ -2146,7 +2204,7 @@ function storefront(s){const C=MCAT[s.cat]||MCAT.shop,nm=s.n;
    ${[0,1,2,3].map(k=>`<path d="M${-150+k*75} -226 h73 v92 q-36 12 -73 0 Z" fill="${C.c}" stroke="${K}" stroke-width="4"/>`).join('')}
    <text class="mvd" x="-37" y="-182" font-size="44" fill="#fff" text-anchor="middle" dominant-baseline="central">${C.ch}</text>
    <path d="M-150 -226 H150" stroke="${K}" stroke-width="8"/><path d="M-176 -4 H176" stroke="${K}" stroke-width="8"/></g>`}
-function miseVal(v){return Math.round(v*(1+.5*(S.year-1))*(.8+Math.random()*.5)/10)*10}
+function miseVal(v){return Math.round(v*GROW(S.year)*(.8+Math.random()*.5)/10)*10}
 async function miseEvent(p,i,n){
   if(N[n].mise.sp){await shokuEvent(p,i,n);await stampRally(p,i);return}
   const s=N[n].mise,C=MCAT[s.cat]||MCAT.shop;let e=pick(C.ev);{const bad=C.ev.filter(x=>x.k==='minus');const good=C.ev.filter(x=>x.k==='plus');if(e.k==='minus'&&good.length&&Math.random()<.2)e=pick(good)}
@@ -2255,7 +2313,9 @@ function stepToward(p,n,away,stop=1){if(S.dest<0)return 0;const d=bfs(S.dest);le
   for(;k<n;k++){if(!away&&d[c]<=stop)break;
     const o=adj[c].slice().sort((a,b)=>away?d[b]-d[a]:d[a]-d[b])[0];if(o===S.dest||(away?d[o]<=d[c]:d[o]>=d[c]))break;c=o}
   p.pos=c;return k}
-const yen=v=>Math.round(v*(1+.5*(S.year-1))/10)*10;
+/* 年ごとの物価上昇。5年目までは直線、そのあとはゆるやかに(10〜30年あそぶ用) */
+const GROW=(y,k=.5)=>1+k*(Math.min(y-1,4)+.3*Math.max(0,y-5));
+const yen=v=>Math.round(v*GROW(S.year)/10)*10;
 const humanCards=async(list,how)=>{for(const [p,i,c] of list)await cardScene(p,i,[c],how)};
 
 const KAMI={
@@ -2533,7 +2593,7 @@ async function tomiAct(p,i){
   let kind,line,sub,prop;
   if(big){const v=lossV(p,Math.round(Math.max(p.money,0)*(.3+lv*.04)/10)*10+yen(500),1.5);pay(p,i,v);kind='big';line=tomiLine('big');sub=`${p.name}は${fmt(v)}を没収された`}
   else if(r<.12){kind='nap';line='「むにゃ…はいだめー…」 会長は寝言を言っている';sub='今月はおとがめなし'}
-  else if(r<.46){const v=lossV(p,Math.round(Math.max(200*S.year,Math.max(p.money,0)*rnd(5,12)/100)*mul/10)*10,1.5);pay(p,i,v);kind='steal';line=tomiLine('steal');sub=`${p.name}の財布から${fmt(v)}を抜きとった`}
+  else if(r<.46){const v=lossV(p,Math.round(Math.max(200*GROW(S.year,1),Math.max(p.money,0)*rnd(5,12)/100)*mul/10)*10,1.5);pay(p,i,v);kind='steal';line=tomiLine('steal');sub=`${p.name}の財布から${fmt(v)}を抜きとった`}
   else if(r<.64&&mine.length){const k=pick(mine),[n,j]=k.split('-').map(Number),pr=PROPS[n][j],half=Math.round(pr[1]/2);delete S.own[k];p.money+=half;prop=pr[0];
     kind='sell';line=tomiLine('sell');sub=`${p.name}の「${pr[0]}」を勝手に売りはらった(半額の${fmt(half)}が入った)`}
   else if(r<.78&&p.cards.length){const lost=p.cards.splice(rnd(0,p.cards.length-1),lv>=2?2:1).map(c=>CARDS[c].n);kind='cards';line=tomiLine('cards');sub=`${p.name}の「${lost.join('」「')}」を捨てられた`}
@@ -2700,9 +2760,11 @@ function incomeBreak(i){const out=[];for(const n of PROP_NODES){const mono=monop
 function lineChart(hist){const W=520,H=190,P=[44,14,22,26];const ys=hist.flatMap(h=>h.v),mx=Math.max(1000,...ys),mn=Math.min(0,...ys);
   const X=k=>P[0]+(hist.length<2?.5:k/(hist.length-1))*(W-P[0]-P[1]),Y=v=>P[2]+(1-(v-mn)/(mx-mn))*(H-P[2]-P[3]);
   const ticks=[mn,(mn+mx)/2,mx].map(v=>`<line x1="${P[0]}" x2="${W-P[1]}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="#d9d3ea" stroke-dasharray="3 4"/><text x="${P[0]-6}" y="${Y(v).toFixed(1)}" text-anchor="end" dominant-baseline="central" font-size="10" fill="#6b6385">${fmt(v)}</text>`).join('');
-  const xl=hist.map((h,k)=>`<text x="${X(k).toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="10.5" fill="#6b6385">${h.y}年目</text>`).join('');
+  const st=Math.ceil(hist.length/8),cr=hist.length>12?2.5:4.5;
+  const L=hist.length-1;
+  const xl=hist.map((h,k)=>(k===L?false:(k%st||L-k<st*.7))?'':`<text x="${X(k).toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="10.5" fill="#6b6385">${h.y?h.y+'年目':'開始'}</text>`).join('');
   const lines=S.players.map((p,i)=>{const pts=hist.map((h,k)=>`${X(k).toFixed(1)},${Y(h.v[i]).toFixed(1)}`);
-    return `<polyline class="lc" points="${pts.join(' ')}" fill="none" stroke="${COLORS[i]}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>${hist.map((h,k)=>`<circle cx="${X(k).toFixed(1)}" cy="${Y(h.v[i]).toFixed(1)}" r="4.5" fill="${COLORS[i]}" stroke="#fff" stroke-width="2"/>`).join('')}
+    return `<polyline class="lc" points="${pts.join(' ')}" fill="none" stroke="${COLORS[i]}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>${hist.map((h,k)=>`<circle cx="${X(k).toFixed(1)}" cy="${Y(h.v[i]).toFixed(1)}" r="${cr}" fill="${COLORS[i]}" stroke="#fff" stroke-width="2"/>`).join('')}
      <text x="${(X(hist.length-1)+6).toFixed(1)}" y="${Y(hist[hist.length-1].v[i]).toFixed(1)}" font-size="11" font-weight="900" fill="${COLORS[i]}" dominant-baseline="central">${esc([...p.name].slice(0,4).join(''))}</text>`}).join('');
   return `<svg class="lchart" viewBox="0 0 ${W+40} ${H}" role="img" aria-label="総資産の推移">${ticks}${xl}${lines}</svg>`}
 async function settle(){
@@ -2810,7 +2872,7 @@ const NEV=[
   {l:'カメラ係をする',o:[[10,R('「画角いいね！」 なおやがカードをくれた',1,x=>eC(x))]]},
   {l:'企画を止める',h:'まじめに',o:[[5,R('「…たしかにつまんないね」 なおやは考えこんだ',1,x=>eB(x,2))],[5,R('なおやがすねて、野菜を持って帰った',0)]]}]}),
  ()=>({t:'なおやのライブ配信',img:'p_yt',who:'naoya',lines:['なおやが道ばたでライブ配信中。','同時視聴者は…2人。','「投げ銭してくれたら、いいことあるかもよ？」'],ch:[
-  {l:'投げ銭する',h:'300万円',o:[[3,R('なおやが感激して、金色のカードをくれた',1,x=>eL(x,300)+'。'+eGold(x))],[7,R('「ありがとー！」 野菜の詰め合わせが届いた',1,x=>eL(x,300)+'。'+eG(x,700))]]},
+  {l:'投げ銭する',h:'300万円',o:[[3,R('なおやが感激して、金色のカードをくれた',1,x=>ePay(x,300)+'。'+eGold(x))],[7,R('「ありがとー！」 野菜の詰め合わせが届いた',1,x=>ePay(x,300)+'。'+eG(x,700))]]},
   {l:'コメントで応援する',o:[[10,R('「いいね！」 なおやに元気をもらった',1,x=>eB(x,3))]]},
   {l:'そっと通りすぎる',o:[[10,R('なおやは気づかずしゃべり続けていた',1)]]}]}),
  ()=>({t:'なおやの軽トラ',img:'p_fruit',who:'naoya',lines:['軽トラがとまって、なおやが顔を出した。','「乗ってく？ 野菜の配達ついでに送るよ！」'],ch:[
@@ -3497,178 +3559,6 @@ async function turnCut(p,i){setWho(p,i);if(window.__autoTap)return;
 /* 結果画面: CPU のときは少し見せて自動で閉じる */
 async function autoOk(p,pr,ms=2000){let at=0;if(p.cpu)at=setTimeout(()=>{const k=document.querySelector('#mBtns [data-act="ok"]');if(k&&modalRes)k.click()},window.__autoTap?10:ms);const r=await pr;clearTimeout(at);return r}
 
-/* ========== わが町づくり(シムシティ風): すごろくで遊ぶたびに育っていく自分の町 ==========
-   アカウントごと(なければゲスト)に1つの町を、この端末のブラウザへ保存する。 */
-const TW=14,TH=10,TC=40;
-const TB={
- road:{n:'道路',c:30,d:'建物は、道路で駅とつながると動きだします。線路の上に作ると踏切になります'},
- house:{n:'住宅',c:150,cap:[0,5,15,40],ln:['','家','アパート','マンション'],d:'人が住みます。満足度が高く、仕事があると大きく育ちます'},
- shop:{n:'商店',c:300,job:[0,6,16,36],ln:['','商店','スーパー','ショッピングモール'],d:'近く(4マス)に住む人が多いと育ちます。仕事と税収になります'},
- fact:{n:'工場',c:450,job:[0,15,30,50],ln:['','町工場','工場','大工場'],d:'仕事がたくさん。でも、まわり2マスの満足度が下がります'},
- park:{n:'公園',c:200,hap:12,r:2,d:'まわり2マスの満足度が上がります'},
- school:{n:'学校',c:800,hap:10,r:4,need:60,d:'まわり4マスの満足度が上がります'},
- hosp:{n:'病院',c:1200,hap:14,r:5,need:150,d:'まわり5マスの満足度が上がります'},
- lab:{n:'研究所',c:1600,job:[0,40,40,40],ln:['','研究所','研究所','研究所'],need:250,d:'つくばらしい研究所。けむりを出さずに仕事がたくさん'},
- lm_castle:{n:'土浦城',c:2500,hap:20,r:4,need:120,img:'l_castle',tour:150,d:'名所。満足度が大きく上がり、観光収入が入ります'},
- lm_rocket:{n:'ロケット広場',c:4000,hap:22,r:4,need:300,img:'l_rocket',tour:250,d:'名所。満足度が大きく上がり、観光収入が入ります'},
- lm_windmill:{n:'大きな風車',c:5000,hap:24,r:5,need:500,img:'l_windmill',tour:350,d:'名所。満足度が大きく上がり、観光収入が入ります'},
- lm_buddha:{n:'大仏',c:8000,hap:30,r:6,need:800,img:'l_buddha',tour:600,d:'名所。満足度がとても上がり、観光収入が入ります'}};
-const UPK={road:2,park:8,school:40,hosp:60};
-const TOWN_RANK=[{p:0,t:'集落'},{p:30,t:'村',money:300},{p:100,t:'町',money:800,card:1},{p:250,t:'市',money:1500,card:1,fame:1},{p:500,t:'中核市',money:2500,card:2,fame:2},{p:1000,t:'政令指定都市',money:4000,card:2,fame:4}];
-const townRank=pop=>TOWN_RANK.filter(r=>r.p<=pop).pop();
-const perkTxt=r=>[r.money?`スタート資金+${fmt(r.money)}`:'',r.card?`カード${r.card}枚`:'',r.fame?`★+${r.fame}`:''].filter(Boolean).join('・');
-const townKey=id=>'tsuchitsuku-town-'+(id||'guest');
-function townNew(){const g=Array(TW*TH).fill(null);
-  for(let x=0;x<TW;x++){g[(TH-1)*TW+x]={t:'water'};g[3*TW+x]={t:'rail'}}
-  g[3*TW+6]={t:'station'};
-  for(let y=4;y<TH-1;y++)g[y*TW+6]={t:'road'};
-  for(let x=3;x<=10;x++)g[6*TW+x]={t:'road'};
-  [[5,5],[7,5],[5,7]].forEach(([x,y])=>g[y*TW+x]={t:'house',lv:1});
-  g[7*TW+7]={t:'shop',lv:1};
-  for(let k=0;k<24;k++){const i=rnd(0,TW*TH-1);if(!g[i])g[i]={t:'tree'}}
-  return {v:1,y:1,money:3000,tix:3,g,hist:[],day:''}}
-function townLoad(id){try{const t=JSON.parse(store.get(townKey(id))||'null');if(t&&t.v===1&&Array.isArray(t.g)&&t.g.length===TW*TH)return t}catch(e){}return townNew()}
-function townSave(id,t){store.set(townKey(id),JSON.stringify(t))}
-const isRd=c=>!!(c&&(c.t==='road'||c.t==='cross'||c.t==='station'));
-function n4(i){const x=i%TW,y=i/TW|0,o=[];if(x>0)o.push(i-1);if(x<TW-1)o.push(i+1);if(y>0)o.push(i-TW);if(y<TH-1)o.push(i+TW);return o}
-const cheb=(a,b)=>Math.max(Math.abs(a%TW-b%TW),Math.abs((a/TW|0)-(b/TW|0)));
-/* 町の今の状態を計算(駅につながる道路・満足度・人口・仕事) */
-function townCalc(t){const g=t.g,st=g.findIndex(c=>c&&c.t==='station'),reach=new Set([st]),q=[st];
-  while(q.length){const i=q.shift();for(const j of n4(i))if(!reach.has(j)&&g[j]&&(g[j].t==='road'||g[j].t==='cross')){reach.add(j);q.push(j)}}
-  const bld=c=>c&&TB[c.t]&&c.t!=='road';
-  const con=g.map((c,i)=>!!(bld(c)&&n4(i).some(j=>reach.has(j))));
-  const hap=g.map((c,i)=>{let h=55;g.forEach((d,j)=>{if(!d||!con[j])return;const b=TB[d.t],r=cheb(i,j);if(b.hap&&r<=b.r)h+=b.hap;if(d.t==='fact'&&r<=2)h-=8+4*(d.lv||1)});return Math.max(0,Math.min(100,h))});
-  let pop=0,jobs=0,tour=0,un=0,hs=0,hn=0;const jb={shop:0,fact:0,lab:0};
-  g.forEach((c,i)=>{if(!bld(c))return;if(!con[i]){un++;return}const b=TB[c.t];
-    if(b.cap){pop+=b.cap[c.lv];hs+=hap[i];hn++}if(b.job){jobs+=b.job[c.lv];jb[c.t]+=b.job[c.lv]}if(b.tour)tour+=b.tour});
-  const upk=g.reduce((s,c)=>s+(c&&UPK[c.t]||0),0);
-  return {reach,con,hap,pop,jobs,jb,tour,un,upk,work:Math.round(pop*.6),avg:hn?Math.round(hs/hn):50}}
-const custOf=(t,i)=>t.g.reduce((s,c,j)=>s+(c&&c.t==='house'&&cheb(i,j)<=4?TB.house.cap[c.lv]:0),0);
-function townAdvice(t,A){const has=k=>t.g.some(c=>c&&c.t===k);
-  if(A.un)return ['tomi',`はいだめー！ 道路が駅につながっていない建物が${A.un}つあるよ。道路でつないで`];
-  if(A.work>A.jobs*1.15)return ['tomi','はいだめー！ 仕事が足りないよ。商店か工場を建てて'];
-  if(A.avg<45)return ['tomi','はいだめー！ 住みにくい町だね。工場からはなして、公園を建てよう'];
-  if(A.jobs>A.work*1.6)return ['tomi','人手が足りないね。住宅をふやそう'];
-  if(!has('park'))return ['naoya','公園があると、まわりの家が大きく育つよ！'];
-  const nx=Object.entries(TB).find(([k,b])=>b.need&&b.need>A.pop);
-  if(nx)return ['naoya',`いいね！ 人口${nx[1].need}人で「${nx[1].n}」が建てられるようになるよ`];
-  return ['naoya','いいね！ この調子で町を育てよう！']}
-/* 1年すすめる */
-function townYear(t){const A=townCalc(t),g=t.g,ev=[],jobOk=A.jobs>=A.work*.8,labor=A.work>=A.jobs*.7,rk0=townRank(A.pop);
-  g.forEach((c,i)=>{if(!c||!A.con[i])return;const h=A.hap[i];
-    if(c.t==='house'){if(h<35&&c.lv>1&&Math.random()<.5)c.lv--;else if(c.lv<3&&h>=(c.lv===2?70:55)&&jobOk&&Math.random()<.65)c.lv++}
-    else if(c.t==='shop'){const cu=custOf(t,i);if(c.lv<3&&cu>=[0,15,60][c.lv]&&labor&&Math.random()<.6)c.lv++;else if(c.lv>1&&cu<[0,0,8,30][c.lv])c.lv--}
-    else if(c.t==='fact'){if(c.lv<3&&labor&&Math.random()<.45)c.lv++}});
-  if(A.work>A.jobs*1.3){const hs=g.map((c,i)=>i).filter(i=>g[i]&&g[i].t==='house'&&g[i].lv>1);for(let k=0;k<2&&hs.length;k++){g[hs.splice(rnd(0,hs.length-1),1)[0]].lv--}ev.push('仕事が足りず、何人かが町を出ていった…')}
-  const B0=townCalc(t);
-  if(Math.random()<.35){const e=pick([
-    ()=>{const v=200+B0.pop;t.money+=v;return `町のお祭りが大にぎわい！ ${fmt(v)}の収入`},
-    ()=>{const v=100+B0.pop;t.money+=v;return `なおやが町を動画で紹介して、ちょっとバズった！ ${fmt(v)}の収入`},
-    ()=>{const v=300;t.money+=v;return `ケンタが送迎バスを寄付してくれた！ ${fmt(v)}相当`},
-    ()=>{const bs=g.map((c,i)=>i).filter(i=>g[i]&&g[i].lv>1);for(let k=0;k<2&&bs.length;k++)g[bs.splice(rnd(0,bs.length-1),1)[0]].lv--;return '台風が来た！ 建物がいくつか小さくなった…'},
-    ()=>{const v=100+Math.round(B0.pop/2);t.money-=v;return `暴走族時代のとみじゅんが公園で集会…落書き消しに${fmt(v)}かかった`}])();ev.push(e)}
-  const B=townCalc(t),tax=B.pop*2+B.jb.shop*3+B.jb.fact*2+B.jb.lab*4+B.tour;
-  t.money+=tax-B.upk;t.y++;t.hist.push(B.pop);if(t.hist.length>40)t.hist.shift();
-  const rk=townRank(B.pop);
-  return {y:t.y-1,before:A.pop,after:B.pop,tax,upk:B.upk,ev,up:rk.p>rk0.p?rk:null,adv:townAdvice(t,B)}}
-/* ---------- 絵: 1マス40の上から見た町 ---------- */
-const ROOF=['#e5484d','#3b7ddd','#e39a2d','#3a9a6a','#8a5cd6'];
-function wins(x,y,cols,rows,dx,dy){let s='';for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)s+=`<rect x="${x+c*dx}" y="${y+r*dy}" width="${dx*.55}" height="${dy*.5}" fill="#7fb3e8"/>`;return s}
-function tileArt(t,i,A){const c=t.g[i],K='stroke="#2a2147" stroke-width="1.6" stroke-linejoin="round"';
-  const grass=`<rect width="40" height="40" fill="${(i%TW+(i/TW|0))%2?'#9fd36e':'#a8d977'}"/>`;
-  if(!c)return grass;
-  const T=c.t,warn=A.con[i]===false&&TB[T]&&T!=='road'?`<g transform="translate(31 9)"><circle r="7" fill="#e5484d" stroke="#fff" stroke-width="2"/><text y="1" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="900" fill="#fff">!</text></g>`:'';
-  const rail=`<rect y="15" width="40" height="10" fill="#c9b99a"/>${[3,11,19,27,35].map(x=>`<rect x="${x}" y="13" width="3" height="14" fill="#7a5632"/>`).join('')}<line x1="0" y1="16.5" x2="40" y2="16.5" stroke="#555" stroke-width="2"/><line x1="0" y1="23.5" x2="40" y2="23.5" stroke="#555" stroke-width="2"/>`;
-  const arms=()=>{let s='<rect x="11" y="11" width="18" height="18" fill="#6b6f7d"/>';const x=i%TW,y=i/TW|0,g=t.g;
-    if(y>0&&isRd(g[i-TW]))s+='<rect x="11" y="0" width="18" height="20" fill="#6b6f7d"/><line x1="20" y1="1" x2="20" y2="10" stroke="#fff" stroke-width="1.6" stroke-dasharray="4 3"/>';
-    if(y<TH-1&&isRd(g[i+TW]))s+='<rect x="11" y="20" width="18" height="20" fill="#6b6f7d"/><line x1="20" y1="30" x2="20" y2="39" stroke="#fff" stroke-width="1.6" stroke-dasharray="4 3"/>';
-    if(x>0&&isRd(g[i-1]))s+='<rect x="0" y="11" width="20" height="18" fill="#6b6f7d"/><line x1="1" y1="20" x2="10" y2="20" stroke="#fff" stroke-width="1.6" stroke-dasharray="4 3"/>';
-    if(x<TW-1&&isRd(g[i+1]))s+='<rect x="20" y="11" width="20" height="18" fill="#6b6f7d"/><line x1="30" y1="20" x2="39" y2="20" stroke="#fff" stroke-width="1.6" stroke-dasharray="4 3"/>';return s};
-  const rf=ROOF[i%ROOF.length];
-  switch(T){
-  case 'water':return `<rect width="40" height="40" fill="#5bb8e6"/><path d="M5 14 q5 -4 10 0 M22 28 q5 -4 10 0" stroke="#fff" stroke-width="2" fill="none" opacity=".6" stroke-linecap="round"/>`;
-  case 'rail':return grass+rail;
-  case 'cross':return grass+rail+'<rect x="11" y="0" width="18" height="40" fill="#6b6f7d"/><rect x="11" y="14" width="18" height="12" fill="#fff" opacity=".85"/><path d="M11 14 l18 12 M11 26 l18 -12" stroke="#e5484d" stroke-width="2"/>';
-  case 'station':return grass+rail+`<rect x="2" y="2" width="36" height="22" rx="3" fill="#fffaf0" ${K}/><path d="M0 6 L20 -6 L40 6 Z" fill="#e5484d" ${K}/><text x="20" y="15" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="900" fill="#2a2147">駅</text>`;
-  case 'road':return grass+arms();
-  case 'tree':return grass+`<circle cx="13" cy="15" r="8" fill="#3f9a4e" ${K}/><circle cx="27" cy="25" r="9" fill="#5bb353" ${K}/><circle cx="24" cy="22" r="3" fill="#fff" opacity=".25"/>`;
-  case 'house':return grass+(c.lv===1?`<rect x="10" y="17" width="20" height="16" fill="#fffaf0" ${K}/><path d="M7 18 L20 6 L33 18 Z" fill="${rf}" ${K}/><rect x="17" y="24" width="6" height="9" fill="#a0683a"/>`
-    :c.lv===2?`<rect x="6" y="6" width="28" height="29" fill="#f3e6c8" ${K}/><rect x="4" y="3" width="32" height="5" fill="${rf}" ${K}/>${wins(9,11,4,3,6.4,7.5)}`
-    :`<rect x="8" y="-10" width="24" height="46" fill="#e9eef7" ${K}/><rect x="6" y="-13" width="28" height="5" fill="${rf}" ${K}/>${wins(11,-5,3,6,6.4,6.6)}`)+warn;
-  case 'shop':return grass+(c.lv===1?`<rect x="7" y="14" width="26" height="20" fill="#fffaf0" ${K}/><path d="M5 14 h30 v6 h-30 Z" fill="#fff" ${K}/>${[0,1,2,3,4].map(k=>`<rect x="${5+k*6}" y="14" width="3" height="6" fill="#e5484d"/>`).join('')}<rect x="15" y="24" width="10" height="10" fill="#7fb3e8" ${K}/>`
-    :c.lv===2?`<rect x="3" y="9" width="34" height="26" fill="#fff6d6" ${K}/><rect x="3" y="9" width="34" height="8" fill="#17a673" ${K}/><text x="20" y="13.5" text-anchor="middle" dominant-baseline="central" font-size="6.5" font-weight="900" fill="#fff">スーパー</text><rect x="8" y="22" width="24" height="9" fill="#7fb3e8" ${K}/>`
-    :`<rect x="1" y="2" width="38" height="34" rx="3" fill="#ffe7f1" ${K}/><rect x="1" y="2" width="38" height="9" rx="3" fill="#d85c9e" ${K}/><text x="20" y="7" text-anchor="middle" dominant-baseline="central" font-size="6.5" font-weight="900" fill="#fff">モール</text>${wins(5,14,4,2,8,9)}<circle cx="33" cy="30" r="3" fill="#ffd23f"/>`)+warn;
-  case 'fact':{const w=c.lv===1?24:c.lv===2?30:36,x=(40-w)/2;return grass+`<rect x="${x}" y="16" width="${w}" height="18" fill="#c5c9d6" ${K}/><path d="M${x} 16 l${w/3} -7 v7 l${w/3} -7 v7 l${w/3} -7 v7" fill="#8f94a6" ${K}/><rect x="${x+w-7}" y="${c.lv===3?-2:2}" width="5" height="${c.lv===3?18:14}" fill="#8f94a6" ${K}/>
-      <circle class="tsmoke" cx="${x+w-4.5}" cy="${c.lv===3?-4:0}" r="4" fill="#fff" opacity=".85"/><circle class="tsmoke" style="animation-delay:1.2s" cx="${x+w-4.5}" cy="${c.lv===3?-4:0}" r="4" fill="#fff" opacity=".85"/>`+warn}
-  case 'park':return `<rect width="40" height="40" fill="#7cc35e"/><circle cx="20" cy="20" r="8" fill="#5bb8e6" stroke="#fff" stroke-width="2"/><circle cx="8" cy="9" r="6" fill="#3f9a4e" ${K}/><circle cx="32" cy="31" r="6" fill="#ffb4cc" ${K}/><rect x="25" y="6" width="10" height="3" fill="#a0683a"/>`+warn;
-  case 'school':return grass+`<rect x="3" y="12" width="34" height="22" fill="#fff6e8" ${K}/><path d="M1 13 L20 3 L39 13 Z" fill="#e39a2d" ${K}/><circle cx="20" cy="9" r="3" fill="#fff" ${K}/>${wins(6,17,5,2,6.2,8)}`+warn;
-  case 'hosp':return grass+`<rect x="4" y="5" width="32" height="30" fill="#fff" ${K}/><rect x="16" y="9" width="8" height="20" fill="#e5484d"/><rect x="10" y="15" width="20" height="8" fill="#e5484d"/>`+warn;
-  case 'lab':return grass+`<rect x="4" y="20" width="32" height="15" fill="#e9eef7" ${K}/><path d="M9 20 A11 11 0 0 1 31 20 Z" fill="#c9d4ee" ${K}/><line x1="20" y1="9" x2="20" y2="1" stroke="#2a2147" stroke-width="2"/><circle cx="20" cy="1" r="2" fill="#e5484d"/>${wins(7,24,4,1,7,8)}`+warn;
-  default:{const b=TB[T];if(b&&b.img)return `<rect width="40" height="40" fill="#8cc964"/><ellipse cx="20" cy="34" rx="16" ry="4" fill="#000" opacity=".2"/><image href="${ART[b.img]||''}" x="-6" y="-14" width="52" height="52" preserveAspectRatio="xMidYMax meet"/>`+warn;return grass}}}
-function townSvg(t,A,ov){let s='',o='';
-  for(let i=0;i<TW*TH;i++){const x=i%TW*TC,y=(i/TW|0)*TC;s+=`<g data-c="${i}" transform="translate(${x} ${y})">${tileArt(t,i,A)}</g>`;
-    if(ov&&t.g[i]&&TB[t.g[i].t]&&t.g[i].t!=='road'){const h=A.hap[i];o+=`<rect x="${x+2}" y="${y+2}" width="36" height="36" rx="6" fill="hsl(${Math.round(h*1.2)} 80% 50%)" opacity=".55" pointer-events="none"/><text x="${x+20}" y="${y+21}" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="900" fill="#fff" stroke="#2a2147" stroke-width="3" paint-order="stroke" pointer-events="none">${h}</text>`}}
-  return `<svg viewBox="0 -14 ${TW*TC} ${TH*TC+14}" class="tgrid" role="img" aria-label="まちの地図。マスをタップして建物を建てます">${s}${o}</svg>`}
-/* ---------- 町の画面 ---------- */
-const TOOLS=['look','road','house','shop','fact','park','school','hosp','lab','lm_castle','lm_rocket','lm_windmill','lm_buddha','bull'];
-function townInfo(t,i,A){const c=t.g[i];if(!c)return '空き地。建物を選んでタップすると建てられます';
-  const b=TB[c.t];if(c.t==='station')return '駅。ここから道路をのばして町をつくろう';if(c.t==='water')return '霞ヶ浦。建物は建てられません';
-  if(c.t==='rail')return '線路。道路を作ると踏切になります';if(c.t==='cross')return '踏切';if(c.t==='tree')return '木。上に建物を建てられます';
-  if(c.t==='road')return '道路';
-  return `${b.ln?b.ln[c.lv]:b.n}：満足度${A.hap[i]}${b.cap?`・住人${b.cap[c.lv]}人`:''}${b.job?`・仕事${b.job[c.lv]}人`:''}${c.t==='shop'?`・近くの住人${custOf(t,i)}人`:''}${A.con[i]?'':'・⚠駅につながっていません'}`}
-async function townScreen(id){const el=$('#town');let t=townLoad(id),tool='house',ov=false,msg='';
-  const today=new Date().toISOString().slice(0,10);
-  if(t.day!==today){if(t.day){t.tix++;msg='今日の「1年すすめる券」を1枚もらった！'}t.day=today;townSave(id,t)}
-  const who=id&&ACC.get(id)?ACC.get(id).name:'ゲスト';
-  for(;;){const A=townCalc(t),rk=townRank(A.pop),nx=TOWN_RANK.find(r=>r.p>A.pop),adv=townAdvice(t,A);
-    const tb=TOOLS.map(k=>{const b=TB[k],lock=b&&b.need&&A.pop<b.need;
-      const lab=k==='look'?'しらべる':k==='bull'?'こわす':b.n,sub=k==='look'?'':k==='bull'?'0円':lock?`人口${b.need}人で解放`:fmt(b.c);
-      return `<button type="button" class="twt${tool===k?' on':''}" data-tw="t:${k}"${lock?' disabled':''}>${esc(lab)}<small>${sub}</small></button>`}).join('');
-    el.innerHTML=`<div class="twbox">
-      <div class="twhead"><h2>${esc(who)}の${rk.t}<small>${t.y}年目</small></h2>
-        <div class="twstat"><span>人口<b>${A.pop}</b>人</span><span>仕事<b>${A.jobs}</b>/${A.work}</span><span>満足度<b>${A.avg}</b></span><span>まち資金<b>${fmt(t.money)}</b></span><span class="tix">1年すすめる券<b>${t.tix}</b>枚</span></div></div>
-      <p class="twrank">${nx?`人口${nx.p}人で「${nx.t}」に。すごろくの特典：${perkTxt(nx)}`:'最高ランク！'}${rk.money?`　<b>いまの特典：${perkTxt(rk)}</b>`:''}</p>
-      <div class="twmap">${townSvg(t,A,ov)}</div>
-      <p class="twmsg" role="status">${esc(msg||(tool==='look'?'マスをタップすると、くわしく見られます':tool==='bull'?'こわしたい建物をタップ':TB[tool].n+'：'+TB[tool].d))}</p>
-      <div class="twtools">${tb}</div>
-      <div class="twadv"><img src="${HEAD[adv[0]]||''}" alt=""><p><b>${adv[0]==='tomi'?'とみじゅん会長':'なおや'}</b>「${esc(adv[1])}」</p></div>
-      <div class="twbar"><button type="button" class="btn" data-tw="back">タイトルへ</button><button type="button" class="btn" data-tw="ov">${ov?'ふつうの地図':'満足度マップ'}</button>
-        <button type="button" class="btn pri" data-tw="year"${t.tix<1?' disabled':''}>1年すすめる<small>券${t.tix}枚</small></button></div>
-      <p class="note twnote">「1年すすめる券」は、すごろくを1年遊ぶごとに1枚と、毎日1枚もらえます。まち資金は、すごろくの結果に応じて届きます。町が大きくなると、次のすごろくでスタート資金やカードがもらえます。</p></div>`;
-    el.hidden=false;msg='';
-    const r=await new Promise(res=>{el.onclick=e=>{const b=e.target.closest('[data-tw],[data-c]');if(!b||b.disabled)return;res(b.dataset.tw?{a:b.dataset.tw}:{c:+b.dataset.c})}});
-    if(r.a==='back'){el.onclick=null;el.hidden=true;townSave(id,t);return}
-    if(r.a==='ov'){ov=!ov;continue}
-    if(r.a&&r.a.startsWith('t:')){tool=r.a.slice(2);continue}
-    if(r.a==='year'){if(t.tix<1)continue;t.tix--;const R=townYear(t);townSave(id,t);if(!window.__autoTap)SND.chime();
-      await modal(`${R.y}年目のまちの決算`,`<div class="twrep"><p class="big">人口 ${R.before}人 → ${R.after}人</p>
-        <p>税収 <b>${fmt(R.tax)}</b>　維持費 <b>${fmt(R.upk)}</b>　→ まち資金 <b>${fmt(t.money)}</b></p>
-        ${R.ev.map(e=>`<p class="twev">${esc(e)}</p>`).join('')}
-        ${R.up?`<p class="twup">「${R.up.t}」になった！ 次のすごろくから：${perkTxt(R.up)}</p>`:''}
-        <div class="twadv"><img src="${HEAD[R.adv[0]]||''}" alt=""><p><b>${R.adv[0]==='tomi'?'とみじゅん会長':'なおや'}</b>「${esc(R.adv[1])}」</p></div></div>`,[{id:'ok',label:'町にもどる',pri:true}]);continue}
-    if(r.c==null)continue;const i=r.c,c=t.g[i];
-    if(tool==='look'){msg=townInfo(t,i,A);continue}
-    if(tool==='bull'){if(!c||['station','water','rail'].includes(c.t)){msg='ここはこわせません';continue}
-      t.g[i]=c.t==='cross'?{t:'rail'}:null;msg=`${c.t==='tree'?'木':TB[c.t]?TB[c.t].n:''}をこわした`;townSave(id,t);continue}
-    const b=TB[tool];
-    if(c&&c.t==='rail'&&tool==='road'){}else if(c&&c.t!=='tree'){msg=c.t===tool?townInfo(t,i,A):'ここには建てられません(先に「こわす」)';continue}
-    if(c&&c.t==='rail'&&tool!=='road'){msg='線路の上には道路(踏切)しか作れません';continue}
-    if(t.money<b.c){msg=`まち資金が足りません(${fmt(b.c)}必要)`;continue}
-    t.money-=b.c;t.g[i]=c&&c.t==='rail'?{t:'cross'}:tool==='road'?{t:'road'}:{t:tool,lv:1};
-    const A2=townCalc(t);msg=`${c&&c.t==='rail'?'踏切':b.n}を作った(${fmt(b.c)})${tool!=='road'&&!A2.con[i]?'。⚠道路で駅とつないでください':''}`;townSave(id,t)}}
-/* すごろくの結果を町へ: まち資金と「1年すすめる券」 */
-function townReward(rank){const out=[];let gu=false;
-  rank.forEach(o=>{if(o.p.cpu)return;let id=o.p.acc||null;if(!id){if(gu)return;gu=true}
-    const t=townLoad(id),m=Math.max(300,Math.round(Math.max(0,o.total)*.08/10)*10+(o.p.fame||0)*60),tk=S.years;t.money+=m;t.tix+=tk;townSave(id,t);out.push({name:o.p.name,id,m,tk})});
-  return out}
-/* 町の大きさに応じて、すごろくのスタート特典 */
-function townPerks(players){const L=[];let gu=false;
-  players.forEach(p=>{if(p.cpu)return;let id=p.acc||null;if(!id){if(gu)return;gu=true}
-    if(!store.get(townKey(id)))return;const t=townLoad(id),A=townCalc(t),rk=townRank(A.pop);if(!rk.money)return;
-    p.money+=rk.money;for(let k=0;k<(rk.card||0);k++)p.cards.push(pick(CARD_POOL));if(rk.fame)p.fame=(p.fame||0)+rk.fame;
-    L.push(`${p.name}の${rk.t}(人口${A.pop}人)から応援：${perkTxt(rk)}`)});
-  return L}
-
 /* ========== 投資: 沿線の会社の株と、新しい事業 ==========
    株価は毎月動き、その月のできごとにも反応する。配当と事業の利益は毎年3月の決算で入る。 */
 const STOCKS=[
@@ -3712,26 +3602,49 @@ async function invSettle(){invInit();const rows=[];
     for(const k in p.stk){const q=p.stk[k]||0,s=stockOf(k);if(q&&s&&s.div)div+=Math.round(q*S.stk.pr[k]*s.div/10)*10}
     if(div){p.money+=div;L.push(`配当 ＋${fmt(div)}`)}
     p.biz=p.biz.filter(b=>{const B=BIZ.find(x=>x.k===b.k);if(!B)return false;
-      if(Math.random()<B.fail){L.push(`「${B.n}」が倒産…`);log(`${p.name}の「${B.n}」が倒産した`,true);return false}
+      if(Math.random()<B.fail+(b.risk||0)){L.push(`「${B.n}」が倒産…`);log(`${p.name}の「${B.n}」が倒産した`,true);return false}
       let v=Math.round(rnd(B.lo,B.hi)*(1+.3*(b.lv-1))/10)*10,hit=false;if(Math.random()<.1){v=Math.abs(v)*3+B.c*.3;v=Math.round(v/10)*10;hit=true;if(b.lv<3)b.lv++}
+      if(b.plus){v+=b.plus}b.plus=0;b.risk=0;
       p.money+=v;L.push(`「${B.n}」${hit?'大ヒット！':''}${v>=0?'＋':''}${fmt(v)}`);if(hit){fame(i,1);log(`${p.name}の「${B.n}」が大ヒット！`,true)}return true});
     if(L.length)rows.push({p,i,L})});
   bizOfferNew();render();
   if(!rows.length||!S.players.some(p=>!p.cpu))return;
   await modal(`${S.year}年目 投資の決算`,`<ul class="invres">${rows.map(r=>`<li><b><i class="dot" style="background:${COLORS[r.i]}"></i>${esc(r.p.name)}</b><span>${r.L.map(esc).join('　')}</span></li>`).join('')}</ul>`,[{id:'ok',label:'物件の決算へ',pri:true}])}
 /* 投資の画面 */
+const stkVal=p=>{let v=0;for(const k in (p.stk||{}))v+=(p.stk[k]||0)*(S.stk.pr[k]||0);return v};
+const bizVal=p=>(p.biz||[]).reduce((s,b)=>{const B=BIZ.find(x=>x.k===b.k);return s+(B?Math.round(B.c*BIZ_BOOK*b.lv):0)},0);
+/* いまの資産: 自分の内訳と、全員の総資産ランキング */
+function assetHtml(p,i){const tot=p.money+propAssets(i);
+  const cell=(l,v,c)=>`<div class="asc${c?' '+c:''}"><small>${l}</small><b>${fmt(v)}</b></div>`;
+  const rk=S.players.map((q,k)=>({q,k,t:q.money+propAssets(k)})).sort((x,y)=>y.t-x.t);
+  return `<div class="assets">${cell('所持金',p.money,p.money<0?'neg':'')}${cell('物件',propOnly(i))}${cell('株',stkVal(p))}${cell('事業',bizVal(p))}${cell('総資産',tot,'tot')}</div>
+    <ol class="asrank">${rk.map((o,n)=>`<li${o.k===i?' class="me"':''}><span>${n+1}位</span><i class="dot" style="background:${COLORS[o.k]}"></i><em>${esc(o.q.name)}</em><b>${fmt(o.t)}</b></li>`).join('')}</ol>`}
 function invHtml(p,i){const pr=S.stk.pr,pv=S.stk.pv;
   const rows=STOCKS.map(s=>{const q=p.stk[s.k]||0,ch=pr[s.k]/pv[s.k]-1,cls=ch>=0?'up':'dn';
-    return `<tr><td><b>${s.n}</b><small class="cdn">${s.d}${s.div?`・配当${Math.round(s.div*100)}%/年`:''}</small></td><td class="ipr">${fmt(pr[s.k])}<small class="${cls}">${ch>=0?'▲':'▼'}${Math.abs(Math.round(ch*100))}%</small></td><td>${q}口<small class="cdn">${q?fmt(q*pr[s.k]):''}</small></td>
-      <td class="ibt"><button class="btn" data-act="b1:${s.k}"${p.money<pr[s.k]?' disabled':''}>1口買う</button><button class="btn" data-act="b10:${s.k}"${p.money<pr[s.k]*10?' disabled':''}>10口</button><button class="btn" data-act="sa:${s.k}"${q?'':' disabled'}>全部売る</button></td></tr>`}).join('');
-  const own=p.biz.map((b,j)=>{const B=BIZ.find(x=>x.k===b.k);return `<li><span><b>${B.n}</b>${b.lv>1?` Lv${b.lv}`:''}<small class="cdn">利益の目安 ${fmt(B.lo)}〜${fmt(B.hi)}/年・倒産リスク${riskTxt(B.fail)}</small></span><button class="btn" data-act="x:${j}">売る(${fmt(Math.round(B.c*BIZ_BOOK*b.lv))})</button></li>`}).join('');
+    return `<div class="stk"><div class="sth"><b>${s.n}</b><span class="ipr">${fmt(pr[s.k])}<small class="${cls}">${ch>=0?'▲':'▼'}${Math.abs(Math.round(ch*100))}%</small></span></div>
+      <small class="cdn">${s.d}${s.div?`・配当${Math.round(s.div*100)}%/年`:''}</small>
+      <div class="stf"><span class="sq">保有 <b>${q}口</b>${q?` (${fmt(q*pr[s.k])})`:''}</span><span class="ibt"><button class="btn" data-act="b1:${s.k}"${p.money<pr[s.k]?' disabled':''}>1口買う</button><button class="btn" data-act="b10:${s.k}"${p.money<pr[s.k]*10?' disabled':''}>10口買う</button><button class="btn" data-act="sa:${s.k}"${q?'':' disabled'}>全部売る</button></span></div></div>`}).join('');
+  const own=p.biz.map((b,j)=>{const B=BIZ.find(x=>x.k===b.k);return `<div class="stk"><div class="sth"><b>${B.n}${b.lv>1?` Lv${b.lv}`:''}</b><span class="own">経営中</span></div><small class="cdn">利益の目安 ${fmt(B.lo)}〜${fmt(B.hi)}/年・倒産リスク${riskTxt(B.fail+(b.risk||0))}${b.plus?`・今年の上乗せ ${b.plus>0?'＋':'−'}${fmt(Math.abs(b.plus))}`:''}</small><div class="stf"><span></span><span class="ibt"><button class="btn" data-act="x:${j}">売る(${fmt(Math.round(B.c*BIZ_BOOK*b.lv))})</button></span></div></div>`}).join('');
   const off=S.bizOffer.filter(k=>!p.biz.some(b=>b.k===k)).map(k=>{const B=BIZ.find(x=>x.k===k);
-    return `<li><span><b>${B.n}</b> ${fmt(B.c)}<small class="cdn">${B.d}・利益の目安 ${fmt(B.lo)}〜${fmt(B.hi)}/年・倒産リスク${riskTxt(B.fail)}</small></span><button class="btn pri" data-act="n:${k}"${p.money<B.c||p.biz.length>=MAXBIZ?' disabled':''}>始める</button></li>`}).join('');
-  return `<p>所持金 <b>${fmt(p.money)}</b>　投資の評価額 <b>${fmt(invVal(i))}</b></p>
-    <h3 class="cshop">株 <small class="note">毎月動きます。できごとにも反応</small></h3><div class="tblwrap"><table class="invt"><tbody>${rows}</tbody></table></div>
-    <h3 class="cshop">新しい事業 <small class="note">${p.biz.length}/${MAXBIZ}・毎年3月に利益(赤字や倒産も)</small></h3>
-    ${own?`<ul class="plist invb">${own}</ul>`:''}<ul class="plist invb">${off||'<li>今年の募集はもうありません</li>'}</ul>
-    <p class="note">株の配当と事業の利益は、毎年3月の決算で入ります。株と事業も総資産に入ります(事業は始めた額の${BIZ_BOOK*100}%×Lvで計算)。</p>`}
+    return `<div class="stk"><div class="sth"><b>${B.n}</b><span class="ipr">${fmt(B.c)}</span></div><small class="cdn">${B.d}・利益の目安 ${fmt(B.lo)}〜${fmt(B.hi)}/年・倒産リスク${riskTxt(B.fail)}</small><div class="stf"><span></span><span class="ibt"><button class="btn pri" data-act="n:${k}"${p.money<B.c||p.biz.length>=MAXBIZ?' disabled':''}>始める</button></span></div></div>`}).join('');
+  return `<h3 class="cshop">いまの資産</h3>${assetHtml(p,i)}
+    <h3 class="cshop">株 <small class="note">毎月動きます。できごとにも反応</small></h3><div class="stks">${rows}</div>
+    <h3 class="cshop">事業 <small class="note">${p.biz.length}/${MAXBIZ}・四半期ごとにイベント・毎年3月に利益(赤字や倒産も)</small></h3>
+    <div class="stks">${own}${off||'<p class="note">今年の募集はもうありません</p>'}</div>
+    <p class="note">株の配当と事業の利益は、毎年3月の決算で入ります。事業は6月・9月・12月の終わりに四半期イベントがあり、選んだ結果が今年の利益や倒産リスクに効きます。株と事業も総資産に入ります(事業は始めた額の${BIZ_BOOK*100}%×Lvで計算)。</p>`}
+/* 買う・売る前の確認: いくらかかるか、残りの所持金はいくらか */
+function invQuote(p,a){const [op,k]=a.split(':'),pr=S.stk.pr;
+  if(op==='b1'||op==='b10'){const q=op==='b1'?1:10;return {buy:1,what:`${stockOf(k).n}の株を${q}口買う`,v:pr[k]*q}}
+  if(op==='n'){const B=BIZ.find(x=>x.k===k);return B&&{buy:1,what:`新事業「${B.n}」を始める`,v:B.c}}
+  if(op==='sa'){const q=p.stk[k]||0;return {buy:0,what:`${stockOf(k).n}の株を${q}口ぜんぶ売る`,v:q*pr[k]}}
+  if(op==='x'){const b=p.biz[+k],B=b&&BIZ.find(x=>x.k===b.k);return B&&{buy:0,what:`「${B.n}」を売る`,v:Math.round(B.c*BIZ_BOOK*b.lv)}}
+  return null}
+async function invConfirm(p,i,a){const Q=invQuote(p,a);if(!Q)return true;const after=p.money+(Q.buy?-Q.v:Q.v);
+  const r=await modal(Q.buy?'購入の確認':'売却の確認',`<div class="cfm"><p class="cfw">${esc(Q.what)}</p>
+    <dl><dt>${Q.buy?'代金':'受け取る金額'}</dt><dd>${Q.buy?'−':'＋'}${fmt(Q.v)}</dd><dt>今の所持金</dt><dd>${fmt(p.money)}</dd><dt>${Q.buy?'購入後':'売却後'}の所持金</dt><dd class="aft${after<0?' neg':''}">${fmt(after)}</dd></dl>
+    <p class="note">${Q.buy?'買ったあとの総資産は変わりません(お金が株・事業に変わります)。':'売ると、そのぶんの配当や事業の利益はもらえなくなります。'}</p></div>`,
+    [{id:'no',label:'やめる'},{id:'yes',label:Q.buy?'買う':'売る',pri:true}]);
+  return r==='yes'}
 function invDo(p,i,a){const [op,k]=a.split(':'),pr=S.stk.pr;
   if(op==='b1'||op==='b10'){const q=op==='b1'?1:10,v=pr[k]*q;if(p.money<v)return '';p.money-=v;p.stk[k]=(p.stk[k]||0)+q;const m=`${p.name}は${stockOf(k).n}の株を${q}口買った(${fmt(v)})`;log(m);return m}
   if(op==='sa'){const q=p.stk[k]||0;if(!q)return '';const v=q*pr[k];p.money+=v;p.stk[k]=0;const m=`${p.name}は${stockOf(k).n}の株を${q}口売った(${fmt(v)})`;log(m);return m}
@@ -3740,7 +3653,7 @@ function invDo(p,i,a){const [op,k]=a.split(':'),pr=S.stk.pr;
   return ''}
 async function invScreen(p,i){invInit();let msg='';
   for(;;){render();const r=await modal(`${p.name}の投資`,(msg?`<p class="accmsg">${esc(msg)}</p>`:'')+invHtml(p,i),[{id:'done',label:'投資をおわる',pri:true}]);
-    if(r==='done')return;msg=invDo(p,i,r)}}
+    if(r==='done')return;msg=(await invConfirm(p,i,r))?invDo(p,i,r):''}}
 /* CPU: お金に余裕があるときにときどき投資。お金が足りないときは株を売る */
 async function cpuInvest(p,i){invInit();const pr=S.stk.pr,T=`${p.name}の投資`;
   if(p.money<0){const ks=Object.keys(p.stk).filter(k=>p.stk[k]);if(ks.length){const k=ks.sort((a,b)=>p.stk[b]*pr[b]-p.stk[a]*pr[a])[0];
@@ -3757,6 +3670,8 @@ async function cpuInvest(p,i){invInit();const pr=S.stk.pr,T=`${p.name}の投資`
 
 /* ---------- ゆうま: 遊び人すぎる美容師。元ギャルサー。タピオカとクレープも売っている ----------
    口癖は「ぺろーん」「くんにちは」。だいたい散財させられる(マイナス寄り) */
+/* 値段を見せて自分で払うお金(損失倍率をかけない) */
+const ePay=(x,v)=>{v=yen(v);pay(x.p,x.i,v);pop(x.i,'−'+fmt(v),false);return `${fmt(v)}を払った`};
 const ownNode=i=>{const ks=Object.keys(S.own||{}).filter(k=>S.own[k]===i);return ks.length?+pick(ks).split('-')[0]:-1};
 const YEV=[
  ()=>({t:'ゆうまのタピオカ屋',img:'p_tapi',who:'yuma',lines:['派手な屋台から、ゆうまが手をふっている。','「くんにちは〜！ ゆうま特製タピオカ、飲んでく？」','…値段がどこにも書いていない。'],ch:[
@@ -3766,7 +3681,7 @@ const YEV=[
  ()=>({t:'ゆうまのクレープ屋',img:'p_tapi',who:'yuma',lines:['「くんにちは〜！ 新作クレープ、試食してってよ」','ゆうまが自信満々に差し出したのは…','れんこんとワカサギの「霞ヶ浦クレープ」。'],ch:[
   {l:'食べる',h:'勇気',o:[[6,R('甘い…しょっぱい…甘い…。具合が悪くなった',0,x=>eSkip(x))],[4,R('意外なおいしさ！ 感想をSNSにのせたら話題に',1,x=>eG(x,1200))]]},
   {l:'店番を手伝う',h:'バイト',o:[[6,R('ゆうまが遊びに行ったまま帰ってこない。売れ残りを買い取るはめに',0,x=>eL(x,800))],[4,R('行列ができた！ バイト代をもらった',1,x=>eG(x,700))]]},
-  {l:'2号店に出資する',h:'1500万円',o:[[8,R('「ぺろーん、2号店つぶれちゃった」',0,x=>eL(x,1500))],[2,R('まさかの大繁盛！ 配当が入った',1,x=>eL(x,1500)+'が、'+eG(x,4500))]]}]}),
+  {l:'2号店に出資する',h:fmt(yen(1500)),o:[[8,R('「ぺろーん、2号店つぶれちゃった」',0,x=>ePay(x,1500))],[2,R('まさかの大繁盛！ 配当が入った',1,x=>ePay(x,1500)+'が、'+eG(x,4500))]]}]}),
  ()=>({t:'美容室ゆうま',img:'p_salon',who:'yuma',lines:['「くんにちは〜！ 美容室ゆうまへようこそ」','ミラーボールが回っている。','「ぺろーん、今日はどんな感じにする？」'],ch:[
   {l:'おまかせで',h:'何が起きるか…',o:[[5,R('まさかの金髪ロング。会長に笑われたうえ、カット代も高かった',0,x=>eL(x,600))],[3,R('ゆうまのトークが長すぎて日が暮れた',0,x=>eSkip(x))],[2,R('イケてる！ 商談がうまくいった',1,x=>eG(x,1500))]]},
   {l:'さっぱり短く',o:[[6,R('ゆうまがよそ見して前髪ぱっつん。帽子を買った',0,x=>eL(x,300))],[4,R('さっぱり！ 足どりも軽い',1,x=>eB(x,2))]]},
@@ -3775,9 +3690,9 @@ const YEV=[
   {l:'パラパラで盛り上げる',h:'体を張る',o:[[6,R('全力で踊りすぎて筋肉痛',0,x=>eSkip(x))],[4,R('会場が大盛り上がり！ ご祝儀を集めた',1,x=>eG(x,1500))]]},
   {l:'幹事を引き受ける',h:'仕切る',o:[[7,R('ゆうまが会費を持ったまま二次会へ消えた。立て替えた',0,x=>eL(x,1200))],[3,R('大成功！ 人脈がふえた',1,x=>eC(x))]]},
   {l:'こっそり帰る',o:[[6,R('見つかって「ノリ悪〜」と言われ、タクシー代をおごらされた',0,x=>eL(x,400))],[4,R('無事に帰れた',1)]]}]}),
- ()=>({t:'ゆうまの「絶対もうかる話」',img:'p_deal',who:'yuma',lines:['ゆうまがスマホを見せてきた。','「ぺろーん、先輩のギャル社長の映えスイーツ屋、絶対もうかるって！」','「1口1000万円でいいよ？」'],ch:[
-  {l:'1口のる',o:[[7,R('3か月で閉店。お金は戻らなかった',0,x=>eL(x,1000))],[3,R('まさかのブーム到来！',1,x=>eL(x,1000)+'が、'+eG(x,3500))]]},
-  {l:'3口のる',h:'大勝負',o:[[8,R('「ぺろーん、ごめん！」 ぜんぶ消えた',0,x=>eL(x,3000))],[2,R('大当たり！ 一気にお金持ち',1,x=>eL(x,3000)+'が、'+eG(x,10000))]]},
+ ()=>({t:'ゆうまの「絶対もうかる話」',img:'p_deal',who:'yuma',lines:['ゆうまがスマホを見せてきた。','「ぺろーん、先輩のギャル社長の映えスイーツ屋、絶対もうかるって！」',`「1口${fmt(yen(1000))}でいいよ？」`],ch:[
+  {l:'1口のる',h:fmt(yen(1000)),o:[[7,R('3か月で閉店。お金は戻らなかった',0,x=>ePay(x,1000))],[3,R('まさかのブーム到来！',1,x=>ePay(x,1000)+'が、'+eG(x,3500))]]},
+  {l:'3口のる',h:'大勝負・'+fmt(yen(3000)),o:[[8,R('「ぺろーん、ごめん！」 ぜんぶ消えた',0,x=>ePay(x,3000))],[2,R('大当たり！ 一気にお金持ち',1,x=>ePay(x,3000)+'が、'+eG(x,10000))]]},
   {l:'断る',o:[[6,R('「ノリ悪〜」 かわりにジュース代をたかられた',0,x=>eL(x,200))],[4,R('きっぱり断れた',1)]]}]}),
  ()=>({t:'ギャル軍団がやってきた',img:'p_party',who:'yuma',lines:['「くんにちは〜！ 後輩のギャルたち連れてきた！」','「キミの物件で撮影会したいんだって！ ぺろーん」'],ch:[
   {l:'物件を貸す',o:[[6,R('撮影会が大騒ぎに。掃除代と修理代がかかった',0,x=>eL(x,900))],[4,R('写真がバズって物件が話題に',1,x=>{const n=ownNode(x.i);return n>=0?eHot(x,n):eG(x,800)})]]},
@@ -3785,7 +3700,7 @@ const YEV=[
   {l:'逃げる',o:[[5,R('追いかけられて道に迷った',0,x=>eBack(x,3))],[5,R('逃げきった！ 足が速くなった気がする',1,x=>eB(x,2))]]}]}),
  ()=>({t:'ゆうまの海外みやげ',img:'p_gift',who:'yuma',lines:['「ぺろーん！ メキシコから帰ってきた！」','「おみやげあるよ。…ちょっとだけお金もらうけど」'],ch:[
   {l:'激辛サルサ',o:[[6,R('辛すぎてお腹をこわした',0,x=>eSkip(x))],[4,R('目が覚めて元気いっぱい',1,x=>eB(x,3))]]},
-  {l:'金色のドクロの置物',h:'800万円',o:[[7,R('メッキだった…',0,x=>eL(x,800))],[3,R('本物の金だった！',1,x=>eL(x,800)+'が、'+eG(x,3000))]]},
+  {l:'金色のドクロの置物',h:fmt(yen(800)),o:[[7,R('メッキだった…',0,x=>ePay(x,800))],[3,R('本物の金だった！',1,x=>ePay(x,800)+'が、'+eG(x,3000))]]},
   {l:'でっかいソンブレロ',o:[[5,R('かぶったまま歩いたら看板にひっかかった',0,x=>eBack(x,2))],[5,R('変装になって会長に見つからなくなった',1,x=>eSh(x))]]}]}),
  ()=>({t:'なおやの配信にゆうま乱入',img:'p_yt',who:'yuma',lines:['なおやのライブ配信に、ゆうまが乱入してきた！','「くんにちは〜！ 今日はオレがバズらせる！ ぺろーん」','なおや「ちょ、ちょっと…」'],ch:[
   {l:'いっしょに出る',o:[[6,R('内輪ノリすぎて炎上。おわびの品を配った',0,x=>eL(x,700))],[4,R('まさかのバズり！ 広告収入を分けてもらった',1,x=>eG(x,2000))]]},
@@ -3801,6 +3716,141 @@ async function yumaEvent(p,i){if(!p.cpu)SND.boing(.6);await choiceEvent(p,i,pick
 async function yumaPop(p,i,met){log(`${where(p.pos)}で、ゆうまが${met?'待ちかまえていた':'からんできた'}！`,true);
   camFollow(p.pos,true);await banner('ゆうまがあらわれた！',pick(['「くんにちは〜！ ぺろーん」','「ぺろーん！ ちょうどいいところに！」','「くんにちは〜！ ちょっと寄ってかない？」']),pick(['p_tapi','p_salon']),p.cpu);
   await yumaEvent(p,i)}
+
+/* ========== 事業の四半期イベント ==========
+   6月・9月・12月の終わりに、事業を持っている人それぞれに1つ。
+   選んだ結果は「今年の利益への上乗せ(b.plus)」「倒産リスク(b.risk)」「Lv」「いまのお金」に効く。3月の決算でまとめて反映 */
+const QNAME={7:'第1四半期(4〜6月)',10:'第2四半期(7〜9月)',1:'第3四半期(10〜12月)'};
+function bizFx(b,B){
+  const plus=v=>x=>{v=yen(v);b.plus=(b.plus||0)+v;return `今年の利益に${v>=0?'＋':'−'}${fmt(Math.abs(v))}`};
+  const risk=d=>x=>{b.risk=Math.max(-.08,(b.risk||0)+d);return d<0?'倒産リスクが下がった':'倒産リスクが上がった'};
+  const lv=()=>x=>{if(b.lv<3){b.lv++;return `「${B.n}」がLv${b.lv}になった`}return plus(1000)(x)};
+  const and=(...fs)=>x=>fs.map(f=>f(x)).filter(Boolean).join('。');
+  const cost=v=>x=>ePay(x,v),gain=v=>x=>eG(x,v);
+  return {plus,risk,lv,and,cost,gain}}
+const BEV_T={
+ kcar:(b,B,F)=>({t:'キッチンカー：お祭り出店の誘い',img:'p_matsuri',lines:['週末に大きなお祭りがある！','出店料は高いけど、人はとにかく多い。'],ch:[
+  {l:'出店する',h:fmt(yen(300)),o:[[7,R('れんこんカレーが完売！',1,F.and(F.cost(300),F.plus(1200)))],[3,R('雨で中止…出店料だけ消えた',0,F.cost(300))]]},
+  {l:'いつもの場所で売る',o:[[10,R('常連さんが来てくれた',1,F.plus(300))]]},
+  {l:'休んで遊びに行く',o:[[10,R('のんびりした',1,x=>eB(x,2))]]}]}),
+ chips:(b,B,F)=>({t:'れんこんチップス工房：大口注文',img:'p_renkon',lines:['駅の売店から大量注文が来た！','でも、れんこんが足りない…'],ch:[
+  {l:'高いれんこんを買い集める',h:fmt(yen(500)),o:[[8,R('納品に間に合った！',1,F.and(F.cost(500),F.plus(1500)))],[2,R('品質が落ちてクレーム',0,F.and(F.cost(500),F.plus(-500)))]]},
+  {l:'注文を半分だけ受ける',o:[[10,R('手堅くこなした',1,F.plus(600))]]},
+  {l:'断る',o:[[10,R('売店の信用を少し失った',0,F.risk(.03))]]}]}),
+ minpaku:(b,B,F)=>({t:'古民家民泊：観光客が殺到',img:'l_makabe',lines:['海外のガイドブックにのった！','予約がいっぱいで、部屋が足りない。'],ch:[
+  {l:'部屋を増やす改装',h:fmt(yen(800)),o:[[7,R('改装完了！',1,F.and(F.cost(800),F.lv()))],[3,R('工事が長引いて休業',0,F.and(F.cost(800),F.plus(-300)))]]},
+  {l:'値上げする',o:[[6,R('それでも満室！',1,F.plus(900))],[4,R('「高すぎ」と悪い口コミ',0,F.plus(-400))]]},
+  {l:'このまま',o:[[10,R('いい評判が広まった',1,F.plus(500))]]}]}),
+ esports:(b,B,F)=>({t:'eスポーツカフェ：大会を開く？',img:'p_arcade',lines:['常連の学生が「大会やりましょう！」と言っている。'],ch:[
+  {l:'賞金つき大会を開く',h:fmt(yen(500)),o:[[5,R('ネット配信で大盛況！',1,F.and(F.cost(500),F.plus(2000)))],[5,R('参加者は3人だった…',0,F.cost(500))]]},
+  {l:'ゲーム機を最新にする',h:fmt(yen(700)),o:[[10,R('客足が安定した',1,F.and(F.cost(700),F.risk(-.04),F.plus(400)))]]},
+  {l:'なにもしない',o:[[6,R('学生がテスト期間で来ない',0,F.plus(-500))],[4,R('まあまあだった',1)]]}]}),
+ cycle:(b,B,F)=>({t:'サイクリング宿：りんりんロードの季節',img:'pb_road',lines:['サイクリング客がふえる季節だ。','なにか新しいことを始める？'],ch:[
+  {l:'レンタサイクルを始める',h:fmt(yen(400)),o:[[8,R('大人気！',1,F.and(F.cost(400),F.plus(1000)))],[2,R('自転車をまとめて盗まれた',0,F.cost(400))]]},
+  {l:'ガイドツアーを始める',o:[[6,R('筑波山ツアーが好評',1,F.plus(800))],[4,R('道に迷って全員に返金',0,F.plus(-300))]]},
+  {l:'このまま',o:[[10,R('いつも通り',1,F.plus(200))]]}]}),
+ sauna:(b,B,F)=>({t:'湖畔サウナ：ととのいブーム',img:'l_boat',lines:['サウナブームで、遠くからもお客さんが来る！'],ch:[
+  {l:'水風呂を霞ヶ浦の水にする',h:'話題性',o:[[4,R('「天然水風呂」が大バズり！',1,F.plus(2000))],[6,R('冷たすぎて苦情が殺到',0,F.plus(-600))]]},
+  {l:'テントサウナを増やす',h:fmt(yen(600)),o:[[10,R('お客さんをさばけるようになった',1,F.and(F.cost(600),F.lv()))]]},
+  {l:'ロウリュ体験会',o:[[10,R('ファンがふえた',1,F.plus(500))]]}]}),
+ yt:(b,B,F)=>({t:'なおやとYouTube事務所：企画会議',img:'p_yt',who:'naoya',lines:['なおや「次の企画どうする？」','ホワイトボードには「バズる」とだけ書いてある。'],ch:[
+  {l:'激辛れんこんチャレンジ',o:[[3,R('まさかの100万再生！',1,F.plus(2500))],[7,R('再生回数12回',0,F.plus(-300))]]},
+  {l:'畑から生配信',o:[[5,R('のんびり配信が固定ファンをつかんだ',1,F.plus(700))],[5,R('電波が届かなかった',0,F.plus(-200))]]},
+  {l:'ゆうまをゲストに呼ぶ',o:[[4,R('ゆうま回がバズった！',1,F.plus(1500))],[6,R('内輪ネタすぎて炎上',0,F.plus(-1000))]]}]}),
+ drone:(b,B,F)=>({t:'ドローン配送：国の実証実験',img:'p_rocket',lines:['国の実証実験に参加しないかと声がかかった！'],ch:[
+  {l:'参加する',o:[[6,R('成功！ 補助金が出た',1,F.gain(1500))],[4,R('ドローンが霞ヶ浦に落ちた',0,F.cost(1000))]]},
+  {l:'機体を増やす',h:fmt(yen(1500)),o:[[10,R('配送エリアが広がった',1,F.and(F.cost(1500),F.lv(),F.risk(.03)))]]},
+  {l:'慎重に様子を見る',o:[[10,R('安全第一',1,F.risk(-.05))]]}]})
+};
+const BEV_G=[
+ (b,B,F)=>({t:`${B.n}：人手が足りない`,img:'p_work',lines:[`「${B.n}」が忙しすぎて、スタッフが足りない！`,'店長「どうしましょう…」'],ch:[
+  {l:'バイトを増やす',h:fmt(yen(300)),o:[[7,R('売上が伸びた',1,F.and(F.cost(300),F.plus(800)))],[3,R('すぐに辞めてしまった',0,F.cost(300))]]},
+  {l:'自分で手伝う',o:[[10,R('くたくた…でも売上アップ',1,F.and(x=>eSkip(x),F.plus(500)))]]},
+  {l:'がまんする',o:[[6,R('お客さんが減った',0,F.plus(-400))],[4,R('なんとか回った',1)]]}]}),
+ (b,B,F)=>({t:`${B.n}：口コミで話題に`,img:'p_tv',lines:[`「${B.n}」がSNSで話題になっている！`,'テレビ局から取材の申しこみが来た。'],ch:[
+  {l:'テレビ取材を受ける',o:[[6,R('放送後に行列！',1,F.plus(1200))],[4,R('放送日が台風で客ゼロ',0,F.plus(-300))]]},
+  {l:'広告を出して勢いに乗る',h:fmt(yen(500)),o:[[7,R('一気に有名店に',1,F.and(F.cost(500),F.plus(1500)))],[3,R('もうブームが終わっていた',0,F.cost(500))]]},
+  {l:'いつも通りやる',o:[[10,R('常連さんが喜んだ',1,F.plus(300))]]}]}),
+ (b,B,F)=>({t:`${B.n}：ライバル出現`,img:'p_sale',lines:['近くに、そっくりなお店ができた！','しかも値段が安い…'],ch:[
+  {l:'値下げで対抗',o:[[5,R('お客さんを取り戻した',1,F.plus(200))],[5,R('値下げ合戦で赤字',0,F.plus(-800))]]},
+  {l:'新サービスで差をつける',h:fmt(yen(400)),o:[[6,R('差別化に成功',1,F.and(F.cost(400),F.lv()))],[4,R('新サービスがすべった',0,F.cost(400))]]},
+  {l:'相手と手を組む',o:[[5,R('共同キャンペーンが大成功',1,F.plus(1000))],[5,R('相手が夜逃げして借金を押しつけられた',0,F.cost(600))]]}]}),
+ (b,B,F)=>({t:`${B.n}：設備トラブル`,img:'p_box',lines:[`「${B.n}」の設備が壊れた！`,'営業を続けるには、なんとかしないと。'],ch:[
+  {l:'すぐ新品に交換',h:fmt(yen(600)),o:[[10,R('ピカピカになった',1,F.and(F.cost(600),F.risk(-.05)))]]},
+  {l:'安く修理する',h:fmt(yen(150)),o:[[6,R('なんとか直った',1,F.cost(150))],[4,R('またすぐ壊れそう…',0,F.and(F.cost(150),F.risk(.05)))]]},
+  {l:'放っておく',o:[[5,R('意外と動いた',1)],[5,R('営業停止…',0,F.plus(-1000))]]}]}),
+ (b,B,F)=>({t:`${B.n}：ゆうまの共同経営話`,img:'p_tapi',who:'yuma',lines:[`「くんにちは〜！ ${B.n}、オレも一枚かませてよ」`,'「ギャル人脈で客呼ぶからさ。ぺろーん」'],ch:[
+  {l:'まかせてみる',o:[[3,R('ギャル人脈で大繁盛！',1,F.plus(2000))],[7,R('ゆうまが売上を持って飲みに行った',0,F.plus(-1200))]]},
+  {l:'宣伝だけ頼む',o:[[5,R('宣伝はうまかった',1,F.plus(600))],[5,R('高い宣伝費を請求された',0,F.cost(400))]]},
+  {l:'断る',o:[[10,R('「ノリ悪〜」と言って帰っていった',1)]]}]})
+];
+async function bizQuarter(m){const q=QNAME[m];if(!q||S.over)return;invInit();
+  const who=S.players.map((p,i)=>({p,i})).filter(o=>o.p.biz&&o.p.biz.length);if(!who.length)return;
+  log(`${q}の事業レポート`,true);say(`${q}の事業レポート！`);
+  await banner(`${q}の事業レポート`,'事業を持っている人に、できごとが起こります','p_office',allCpu()||who.every(o=>o.p.cpu));
+  for(const {p,i} of who){const b=pick(p.biz),B=BIZ.find(x=>x.k===b.k);if(!B)continue;
+    const F=bizFx(b,B),f=(BEV_T[b.k]&&Math.random()<.5)?BEV_T[b.k]:pick(BEV_G),E=f(b,B,F);
+    E.t=`${p.name}の事業：${E.t}`;camFollow(p.pos,true);await choiceEvent(p,i,E)}
+  render()}
+
+/* ========== セーブデータ ==========
+   ・自動保存: 毎ターンのはじめに SAVE_KEY へ(タイトルの「つづきから」)
+   ・手動セーブ: 3つのスロット。ゲーム中の「セーブ」ボタンから(その番のはじめの状態を保存)
+   ・ファイルに書き出し/読み込み: ブラウザのデータが消えても続きから遊べる */
+const SLOTS=3,slotKey=n=>`tsuchitsuku-slot-${n}`;
+const okState=s=>s&&s.v===V&&Array.isArray(s.players)&&!s.over&&s.dest>=0;
+function saveInfo(s){return `${s.year}年目 ${MONTHS[s.mi]}月 / 全${s.years}年・${s.players.map(p=>p.name).join('・')}`}
+function stamp(t){const d=new Date(t),z=n=>String(n).padStart(2,'0');return `${d.getMonth()+1}/${d.getDate()} ${z(d.getHours())}:${z(d.getMinutes())}`}
+function slotGet(n){try{const o=JSON.parse(store.get(slotKey(n))||'null');if(!o||!o.s)return null;const s=JSON.parse(o.s);return okState(s)?{s,at:o.at,raw:o.s}:null}catch(e){return null}}
+function autoGet(){try{const raw=store.get(SAVE_KEY);const s=JSON.parse(raw||'null');return okState(s)?{s,at:+(store.get(SAVE_KEY+'-at')||0),raw}:null}catch(e){return null}}
+function hasAnySave(){if(autoGet())return true;for(let n=1;n<=SLOTS;n++)if(slotGet(n))return true;return false}
+/* 自動保存(run から毎ターン呼ぶ) */
+function autoSave(){saved=JSON.stringify(S);store.set(SAVE_KEY,saved);store.set(SAVE_KEY+'-at',String(Date.now()));
+  const t=$('#saveTag');if(t){t.innerHTML=`自動保存<br>${stamp(Date.now()).split(' ')[1]}`;t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash')}}
+/* 専用のダイアログ(ゲームの modal とぶつからないように別に持つ) */
+function saveDlg(title,body,onAct){let el=$('#saveDlg');if(!el){el=document.createElement('div');el.id='saveDlg';document.body.append(el)}
+  el.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><h2>${esc(title)}</h2><div class="sdbody">${body}</div></div>`;el.hidden=false;
+  return new Promise(res=>{const close=v=>{el.hidden=true;el.innerHTML='';el.onclick=null;res(v)};
+    el.onclick=async e=>{if(e.target===el)return close(null);const b=e.target.closest('[data-sd]');if(!b||b.disabled)return;const r=await onAct(b.dataset.sd,close,el);if(r!==undefined)close(r)}})}
+const slotRows=(mode)=>{let h='';
+  if(mode==='load'){const a=autoGet();h+=`<li><span><b>自動保存</b><small>${a?`${esc(saveInfo(a.s))}${a.at?`<br>${stamp(a.at)}`:''}`:'なし'}</small></span><span class="sdb"><button class="btn pri" data-sd="la"${a?'':' disabled'}>つづきから</button></span></li>`}
+  for(let n=1;n<=SLOTS;n++){const o=slotGet(n);
+    h+=`<li><span><b>スロット${n}</b><small>${o?`${esc(saveInfo(o.s))}<br>${stamp(o.at)}`:'空き'}</small></span><span class="sdb">${mode==='save'
+      ?`<button class="btn pri" data-sd="s${n}">${o?'上書き':'ここに保存'}</button>`
+      :`<button class="btn pri" data-sd="l${n}"${o?'':' disabled'}>つづきから</button><button class="btn" data-sd="d${n}"${o?'':' disabled'}>消す</button>`}</span></li>`}
+  return `<ul class="sdlist">${h}</ul>`};
+function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+const fileName=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `ensen-save-${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}.json`};
+/* ゲーム中: セーブ */
+async function saveScreen(){if(!saved||!S||S.over)return;let msg='';
+  const body=()=>`${msg?`<p class="accmsg">${esc(msg)}</p>`:''}<p class="note">この番のはじめの状態を保存します。自動保存は毎ターンされています。</p>${slotRows('save')}
+    <div class="sdfoot"><button class="btn" data-sd="ex">ファイルに書き出す</button><button class="btn pri" data-sd="x">とじる</button></div>`;
+  await saveDlg('セーブ',body(),(a,close,el)=>{
+    if(a==='x')return null;
+    if(a==='ex'){download(fileName(),JSON.stringify({game:'ensen',v:V,at:Date.now(),s:saved}));msg='ファイルを書き出しました';}
+    else if(a[0]==='s'){const n=+a.slice(1);store.set(slotKey(n),JSON.stringify({at:Date.now(),s:saved}));msg=`スロット${n}に保存しました`;SND.chime&&SND.chime()}
+    el.querySelector('.sdbody').innerHTML=body()})}
+/* タイトル: セーブデータを選んで再開。再開する state を返す */
+async function loadScreen(){let msg='';
+  const body=()=>`${msg?`<p class="accmsg">${esc(msg)}</p>`:''}${slotRows('load')}
+    <div class="sdfoot"><label class="btn" for="sdFile">ファイルから読み込む</label><input id="sdFile" type="file" accept=".json,application/json" hidden><button class="btn pri" data-sd="x">タイトルへ</button></div>`;
+  return saveDlg('セーブデータ',body(),(a,close,el)=>{
+    if(a==='x')return null;
+    if(a==='la'){const o=autoGet();return o?o.s:undefined}
+    if(a[0]==='l'){const o=slotGet(+a.slice(1));return o?o.s:undefined}
+    if(a[0]==='d'){const n=+a.slice(1);if(!el.dataset.cf||el.dataset.cf!==a){el.dataset.cf=a;msg=`もう一度「消す」を押すと、スロット${n}を消します(元にもどせません)`}else{store.del(slotKey(n));el.dataset.cf='';msg=`スロット${n}を消しました`}
+      el.querySelector('.sdbody').innerHTML=body();bindFile(el,close)}},
+  ).finally(()=>{})}
+function bindFile(el,close){const f=el.querySelector('#sdFile');if(!f)return;
+  f.onchange=async()=>{const file=f.files&&f.files[0];if(!file)return;
+    try{const o=JSON.parse(await file.text()),s=JSON.parse(o.s||'null');
+      if(o.game!=='ensen'||!okState(s))throw 0;el.hidden=true;el.innerHTML='';el.onclick=null;loadScreen.res&&loadScreen.res(s)}
+    catch(e){const p=el.querySelector('.sdbody');p.insertAdjacentHTML('afterbegin','<p class="accmsg">このファイルは読み込めませんでした</p>')}}}
+/* loadScreen をファイル読み込みでも終われるようにラップ */
+const _loadScreen=loadScreen;
+loadScreen=function(){return new Promise(res=>{loadScreen.res=v=>{loadScreen.res=null;res(v)};
+  const pr=_loadScreen();setTimeout(()=>{const el=$('#saveDlg');if(el)bindFile(el)},0);pr.then(v=>{if(loadScreen.res){loadScreen.res=null;res(v)}})})};
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#saveBtn'))saveScreen()});
 
 /* ---------- ゲーム進行 ---------- */
 function pay(p,i,amt){p.money-=amt;
@@ -3949,10 +3999,10 @@ async function land(p,i){
   if(node.t==='imo'){await imoGame(p,i,n);return}
   if(node.t==='mini'){await miniGame(p,i,node.mini);return}
   if(node.t==='plus'){
-    let v=rnd(3,10)*100*(1+(S.year-1)*.5);if(season===7||season===8)v*=1.5;v=Math.round(v/10)*10;p.money+=v;
+    let v=rnd(3,10)*100*GROW(S.year);if(season===7||season===8)v*=1.5;v=Math.round(v/10)*10;p.money+=v;
     log(`${p.name}は${where(n)}で${fmt(v)}を手に入れた`);pop(i,'＋'+fmt(v),true);say(`${where(n)}の＋マス：${fmt(v)}の収入！`);await sleep(D*1.6)}
   else if(node.t==='minus'){
-    let v=rnd(2,8)*100*(1+(S.year-1)*.6);if(season===12||season<=2)v*=1.5;v=Math.round(v/10)*10;
+    let v=rnd(2,8)*100*GROW(S.year,.6);if(season===12||season<=2)v*=1.5;v=Math.round(v/10)*10;
     if(p.cards.includes('gama')){useCard(p,'gama');log(`${p.name}は${where(n)}で出費しかけたが、ガマの油で帳消しにした`);say('−マス：ガマの油が効いて出費なし！')}
     else{pay(p,i,v);log(`${p.name}は${where(n)}で${fmt(v)}を失った`);pop(i,'−'+fmt(v),false);say(`${where(n)}の−マス：${fmt(v)}の出費…`)}
     await sleep(D*1.6)}
@@ -3966,7 +4016,7 @@ async function arrive(p,i,n){
   /* 到着祝い金: 年がたつほど多く、同じ人が続けて着くと連続ボーナス。借金は帳消し */
   const st=S.streak&&S.streak.i===i?S.streak.c+1:1;S.streak={i,c:st};
   const SB=[0,0,.25,.5,1,1.2,1.5,2],sb=st<SB.length?SB[st]:Math.min(10,2+(st-7));
-  const bonus=Math.round((4000+rnd(0,20)*100)*(1+.7*(S.year-1))*(1+sb)/100)*100,debt=p.money<0;
+  const bonus=Math.round((4000+rnd(0,20)*100)*GROW(S.year,.7)*(1+sb)/100)*100,debt=p.money<0;
   const note=[st>1?`${st}回連続到着！ ボーナス＋${Math.round(sb*100)}%`:'',debt?'借金は帳消し！':''].filter(Boolean).join('　');
   if(cam.mode!=='ov')cam.mode='follow';camGo(N[n].x,N[n].y,baseS()*.8);mapBurst(n);SND.chime();await sleep(1150);
   if(debt)p.money=0;p.money+=bonus;p.arr=(p.arr||0)+1;fame(i,5);render();log(`${p.name}が目的地の${N[n].n}に一番乗り！ 到着祝い金${fmt(bonus)}${note?'('+note+')':''}`,true);
@@ -3995,7 +4045,7 @@ async function meet(p,i,route){
 async function naoyaMeet(p,i){
   let sub,card=null;
   if(Math.random()<.4&&p.cards.length<MAXCARDS){card=pick(['super','tokkyu','tokkyu','kyuko','rinrin','gama','kessan']);p.cards.push(card);sub=`なおやが「${CARDS[card].n}」をくれた`}
-  else{const v=300*S.year+rnd(2,8)*100;p.money+=v;pop(i,'＋'+fmt(v),true);sub=`なおやがとれたて野菜を差し入れてくれた。売ったら${fmt(v)}になった`}
+  else{const v=Math.round(300*GROW(S.year,1)/10)*10+rnd(2,8)*100;p.money+=v;pop(i,'＋'+fmt(v),true);sub=`なおやがとれたて野菜を差し入れてくれた。売ったら${fmt(v)}になった`}
   log(sub,true);render();
   await movie('naoya',{i,card:!!card,line:pick(['なおや「いらっしゃい！ 505横丁へようこそ！」','なおや「いいね！ 今日もがんばってるね！」','なおや「とれたて野菜、持ってって！」']),sub});
   await cardScene(p,i,[card],'なおやから')}
@@ -4037,17 +4087,14 @@ async function endMonth(){
   if(Math.random()<.4*EVR){const msg=pick(INCIDENTS)(m);
     if(msg){log('号外：'+msg,true);render();say('号外！ '+msg);await banner('号外',msg,'p_news')}
     for(const [p,i,c] of CARD_Q.splice(0))await cardScene(p,i,[c],'号外')}
-  await stockMonth(S.lastEv)}
+  await stockMonth(S.lastEv);await bizQuarter(m)}
 function table(rows,heads){return `<div class="tblwrap"><table><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`}
 async function ending(){
   const r=S.players.map((p,i)=>({p,i,total:p.money+propAssets(i),score:faceScore(i)})).sort((a,b)=>b.score-a.score||b.total-a.total);
   const rows=r.map((o,k)=>`<tr><td>${k+1}位 <span class="dot" style="background:${COLORS[o.i]}"></span>${esc(o.p.name)}</td><td>★${o.p.fame||0}</td><td>${fmt(o.total)}<small>(${Math.floor(o.total/1000)}pt)</small></td><td><b>${o.score}pt</b></td></tr>`);
   say(`${r[0].p.name}が沿線の顔になりました`);saved=null;store.del(SAVE_KEY);const rec=recordResults(r);
-  await modal(`沿線の顔は${r[0].p.name}！`,table(rows,['順位','にぎわい★','総資産','合計'])+'<p class="note">合計＝にぎわい★＋総資産1000万円ごとに1pt</p>'+(S.hist&&S.hist.length?`<h3 class="sth">総資産の推移</h3>`+lineChart([{y:0,v:S.players.map(()=>3000)},...S.hist]):'')+(rec.length?`<p class="note">${rec.map(esc).join('・')}の戦績を保存しました。</p>`:''),[{id:'again',label:'つぎへ',pri:true}]);
-  const tr=townReward(r);
-  if(tr.length&&!window.__noTown){const a=await modal('まちづくりの資金が届いた！',`<ul class="twrew">${tr.map(x=>`<li>${esc(x.name)}の町へ：まち資金 <b>+${fmt(x.m)}</b>・1年すすめる券 <b>+${x.tk}枚</b></li>`).join('')}</ul>
-    <p class="note">タイトル画面の「まちづくり」で、道路や建物を建てて町を育てられます。町が大きくなると、次のすごろくでスタート資金やカードがもらえます。</p>`,[{id:'town',label:'まちづくりへ',pri:true},{id:'title',label:'タイトルへ'}]);
-    if(a==='town')await townScreen(tr[0].id)}}
+  await modal(`沿線の顔は${r[0].p.name}！`,table(rows,['順位','にぎわい★','総資産','合計'])+'<p class="note">合計＝にぎわい★＋総資産1000万円ごとに1pt</p>'+(S.hist&&S.hist.length?`<h3 class="sth">総資産の推移</h3>`+lineChart([{y:0,v:S.players.map(()=>3000)},...S.hist]):'')+(rec.length?`<p class="note">${rec.map(esc).join('・')}の戦績を保存しました。</p>`:''),[{id:'again',label:'タイトルへ',pri:true}]);
+}
 async function setup(){
   const me=ACC.cur(),def=[[me?me.name:'あなた','human'],['れんこん運輸','cpu'],['ガマ交通','cpu'],['紫峰モータース','none']];
   const rows=def.map((d,i)=>`<div class="setrow"><span class="chip" style="background:${COLORS[i]}"></span>
@@ -4059,7 +4106,7 @@ async function setup(){
     <div class="field"><label for="humans">人であそぶ人数</label><select id="humans"><option value="1" selected>1人(CPUと対戦)</option><option value="2">2人</option><option value="3">3人</option><option value="4">4人</option></select></div>
     <p class="note">2人以上は、1台の画面を順番にまわして遊びます。下で名前と人・CPUを個別に変えられます。</p>
     ${rows}
-    <div class="field"><label for="years">あそぶ年数</label><select id="years"><option value="3" selected>3年(短め)</option><option value="5">5年</option><option value="10">10年</option></select></div>
+    <div class="field"><label for="years">あそぶ年数 <small>(自動保存あり・途中でやめてもOK)</small></label><select id="years"><option value="10" selected>10年</option><option value="20">20年</option><option value="30">30年(じっくり)</option></select></div>
     <p class="note">サイコロを振ったら、進みたい方向の地図をタップして1マスずつ進みます。目的地にいちばん遠い人には、とみじゅん会長がとりつきます。カードは自分の番に「サイコロを振る」の横のボタンで使えます(はじめに2枚配ります)。</p>`,
    [{id:'go',label:'エンジン始動！',pri:true}]);
   $('#humans').addEventListener('change',e=>{const n=+e.target.value,total=Math.max(3,n);
@@ -4072,12 +4119,12 @@ async function setup(){
   S={v:V,players,own:{},year:1,years:+$('#years').value,mi:0,turn:0,dest:-1,over:false,tomi:-1,tomiN:0,hot:{},hist:[],npc:npcStart()};
   $('#log').innerHTML='';$('#tokens').innerHTML='';showDice(['?']);pipKey='';
   if(cam.mode==='ov')setOv(false);cam.mode='follow';render();camGo(N[START].x,N[START].y,baseS(),true);
-  invInit();const perks=townPerks(players);
-  log('全員が土浦駅を出発',true);perks.forEach(m=>log(m,true));
+  invInit();
+  log('全員が土浦駅を出発',true);
   await announceDest(START,true)}
 async function run(){
   while(!S.over){
-    saved=JSON.stringify(S);store.set(SAVE_KEY,saved);
+    autoSave();
     await takeTurn(S.turn);
     S.turn++;
     if(S.turn>=S.players.length){S.turn=0;await endMonth()}}}
