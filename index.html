@@ -761,6 +761,27 @@ input,select{font:inherit;font-weight:700;color:var(--ink);background:#fff;borde
 .cpuopts{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:12px}
 .cpuopts .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px}
 .cpuopts .btn small{font-size:11px;opacity:.75;font-weight:700}
+/* ---- ターンの切りかわり ---- */
+#whoTag{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:900;margin:0}
+#whoTag i{width:13px;height:13px;border-radius:50%;background:var(--pc);border:2px solid var(--ink);flex:none}
+#whoTag b{padding:0 9px;border-radius:99px;font-size:11.5px}
+#whoTag.hum b{background:var(--sun);color:var(--ink);border:2px solid var(--ink)}
+#whoTag.cpu b{background:#5d6680;color:#fff;border:2px solid var(--ink)}
+.console{border-left:10px solid var(--pc,var(--ink))}
+.console.cputurn{background:#e6e4ef}
+.console.cputurn #status::after{content:" …";animation:blinkdots 1s steps(2) infinite}
+@keyframes blinkdots{50%{opacity:0}}
+#turncut{position:absolute;inset:0;z-index:12;display:grid;place-items:center;background:rgba(15,11,32,.45);cursor:pointer;animation:tcfade .2s ease-out both}
+#turncut.out{animation:tcout .25s ease-in both}
+@keyframes tcfade{from{opacity:0}}@keyframes tcout{to{opacity:0}}
+.tcband{width:100%;display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 16px 16px;background:var(--pc);border-block:6px solid var(--ink);box-shadow:0 0 0 4px #fff inset;transform:skewY(-4deg);animation:tcband .45s cubic-bezier(.2,1.3,.4,1) both;text-align:center}
+#turncut.cpu .tcband{background:repeating-linear-gradient(135deg,var(--pc) 0 26px,color-mix(in srgb,var(--pc) 80%,#000) 26px 52px)}
+@keyframes tcband{from{transform:skewY(-4deg) translateX(-110%)}}
+.tcband b{font-family:var(--display);font-weight:400;font-size:clamp(34px,7vw,64px);line-height:1.1;color:#fff;-webkit-text-stroke:.06em var(--ink);paint-order:stroke fill;text-shadow:0 .07em 0 var(--ink)}
+.tctag{font-family:var(--display);font-size:clamp(16px,2.6vw,22px);padding:2px 18px;border-radius:99px;border:3px solid var(--ink);background:var(--sun);color:var(--ink)}
+#turncut.cpu .tctag{background:#2a2147;color:#fff}
+.tcband small{font-size:clamp(13px,2vw,16px);font-weight:900;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.5)}
+@media (prefers-reduced-motion:reduce){#turncut,.tcband{animation:none}}
 /* ---- 投資 ---- */
 .invt td{text-align:left;vertical-align:middle;padding:6px 6px;white-space:normal}
 .invt .ipr{font-family:var(--display);font-weight:400;white-space:nowrap}
@@ -849,6 +870,7 @@ input,select{font:inherit;font-weight:700;color:var(--ink);background:#fff;borde
   <div class="console">
     <div id="dice"><div class="die q">?</div></div>
     <div class="ctl">
+      <p id="whoTag" hidden></p>
       <p id="status">準備中…</p>
       <div id="actions"></div>
     </div>
@@ -2371,9 +2393,9 @@ async function choiceEvent(p,i,E){
   if(p.cpu){
     /* CPUも人と同じ選択肢画面を出し、考えてから選ぶようすを見せる */
     const want=E.cpu!=null?E.cpu:rnd(0,E.ch.length-1),fast=window.__autoTap,pr=modal(E.t,body,[]);
-    await sleep(fast?10:E.lines.length*550+1500);
+    await sleep(fast?10:(E.lines.length*550+1500)*CPU_SPD);
     const b=document.querySelector(`#mBody .stchb[data-act="${want}"]`),w=document.querySelector('#mBody .cpuwho');
-    if(b){b.classList.add('cpusel');if(w)w.innerHTML=`<i style="background:${COLORS[i]}"></i>${esc(p.name)}(CPU)は「${esc(E.ch[want].l)}」をえらんだ！`;await sleep(fast?10:1100);if(modalRes)b.click()}
+    if(b){b.classList.add('cpusel');if(w)w.innerHTML=`<i style="background:${COLORS[i]}"></i>${esc(p.name)}(CPU)は「${esc(E.ch[want].l)}」をえらんだ！`;await sleep(fast?10:1100*CPU_SPD);if(modalRes)b.click()}
     ci=+(await pr)}
   else ci=+(await modal(E.t,body,[]));
   const c=E.ch[ci],extra=(typeof SURP!=='undefined'&&(SURP[E.t+'|'+c.l]||SURP[c.l]))||[],all=[...c.o,...extra.map(e=>[e[0],e[1],1])],o=wpick(typeof GBAD!=='undefined'?[...all,[all.reduce((s,o)=>s+o[0],0)*GBAD_W,pick(GBAD),1]]:all),r=o[1](x);if(o[2])r.surp=1;if(r.good)fame(i,r.surp?2:1);render();
@@ -2383,7 +2405,7 @@ async function choiceEvent(p,i,E){
     const face=r.mood?ART[r.mood]:pic,head=r.surp?(r.good?'まさかの大当たり！':'まさかの展開…'):r.good?'やったね！':'ざんねん…';
     const rp=modal(p.cpu?`${p.name}：${head}`:head,`<div class="sres ${r.good?'good':'bad'}">${face?`<img src="${face}" alt="">`:''}<p><small>${esc((p.cpu?p.name+' ':'')+'ABC'[ci]+'：'+c.l)}</small>${esc(r.t)}</p></div>`,[{id:'ok',label:'つぎへ',pri:true}]);
     /* CPUの結果は少し見せたら自動で進む(タップでもすすむ) */
-    let at=0;if(p.cpu)at=setTimeout(()=>{const k=document.querySelector('#mBtns [data-act="ok"]');if(k&&modalRes)k.click()},window.__autoTap?10:3200);
+    let at=0;if(p.cpu)at=setTimeout(()=>{const k=document.querySelector('#mBtns [data-act="ok"]');if(k&&modalRes)k.click()},window.__autoTap?10:2200);
     await rp;clearTimeout(at)}
   if(x.cards.length)await cardScene(p,i,x.cards,E.t+'で');
   return r}
@@ -3441,20 +3463,34 @@ async function randomEvent(p,i){camFollow(p.pos,true);if(Math.random()<RANDEV_GO
 /* ---------- CPU も人と同じ選択画面を出す: 考える → えらんだ所が光る → 閉じる ---------- */
 function cpuWho(p,i,t){return `<p class="cpuwho"><i style="background:${COLORS[i]}"></i>${esc(p.name)}(CPU)${t}</p>`}
 function optsHtml(btns){return `<div class="cpuopts">${btns.map(b=>`<button type="button" class="btn" data-act="${esc(String(b.id))}">${esc(b.label)}${b.sub?`<small>${esc(b.sub)}</small>`:''}</button>`).join('')}</div>`}
+const CPU_SPD=.5; /* CPUの選択画面の速さ(1=もとの速さ、0.5=倍速) */
 async function cpuShow(p,i,title,body,btns,want,label,o={}){
   const fast=window.__autoTap,M=$('#modal');
   const pr=modal(title,cpuWho(p,i,'が考えています…')+body,btns||[]);M.classList.add('cpuing');try{document.activeElement.blur()}catch(e){}
-  await sleep(fast?10:(o.think||1400));
+  await sleep(fast?10:(o.think||1400)*CPU_SPD);
   const b=[...M.querySelectorAll('[data-act]')].find(x=>x.dataset.act===String(want));
   if(b){b.classList.add('cpusel');try{b.scrollIntoView({block:'nearest'})}catch(e){}}
   const w=M.querySelector('.cpuwho'),lb=label||(b?b.textContent.trim():'');
   if(w)w.innerHTML=`<i style="background:${COLORS[i]}"></i>${esc(p.name)}(CPU)は「${esc(lb)}」をえらんだ！`;
-  await sleep(fast?10:(o.after||1100));M.classList.remove('cpuing');
+  await sleep(fast?10:(o.after||1100)*CPU_SPD);M.classList.remove('cpuing');
   if(modalRes){const r=modalRes;modalRes=null;M.hidden=true;r(String(want))}
   return pr}
 function cpuAsk(p,i,text,btns,want,o){const b=btns.find(x=>String(x.id)===String(want));return cpuShow(p,i,text,optsHtml(btns),[],want,b&&b.label,o)}
+/* ---------- ターンの切りかわり: だれの番か・CPUか人かを大きく見せる ---------- */
+function setWho(p,i){const w=$('#whoTag'),c=document.querySelector('.console');if(!w)return;
+  w.hidden=false;w.className=p.cpu?'cpu':'hum';w.style.setProperty('--pc',COLORS[i]);
+  w.innerHTML=p.cpu?`<i></i>${esc(p.name)}<b>CPUが操作中</b>`:`<i></i>${esc(p.name)}<b>${S.players.filter(q=>!q.cpu).length>1?'の番です。操作してください':'あなたの番です'}</b>`;
+  if(c){c.classList.toggle('cputurn',!!p.cpu);c.style.setProperty('--pc',COLORS[i])}}
+async function turnCut(p,i){setWho(p,i);if(window.__autoTap)return;
+  let el=$('#turncut');if(!el){el=document.createElement('div');el.id='turncut';document.querySelector('.app').append(el)}
+  const many=S.players.filter(q=>!q.cpu).length>1;
+  el.style.setProperty('--pc',COLORS[i]);el.className=p.cpu?'cpu':'hum';
+  el.innerHTML=`<div class="tcband"><span class="tctag">${p.cpu?'CPU':many?'プレイヤー':'あなた'}</span><b>${esc(p.name)}の番！</b><small>${p.cpu?'コンピューターが動かします。見ていてね':many?'画面をわたして、操作してください':'あなたが操作する番です'}</small></div>`;
+  el.hidden=false;el.classList.remove('out');void el.offsetWidth;
+  await new Promise(res=>{const t=setTimeout(done,p.cpu?(allCpu()?500:1000):1500);function done(){clearTimeout(t);el.onclick=null;res()}el.onclick=done});
+  el.classList.add('out');setTimeout(()=>{if(el.classList.contains('out'))el.hidden=true},250)}
 /* 結果画面: CPU のときは少し見せて自動で閉じる */
-async function autoOk(p,pr,ms=2600){let at=0;if(p.cpu)at=setTimeout(()=>{const k=document.querySelector('#mBtns [data-act="ok"]');if(k&&modalRes)k.click()},window.__autoTap?10:ms);const r=await pr;clearTimeout(at);return r}
+async function autoOk(p,pr,ms=2000){let at=0;if(p.cpu)at=setTimeout(()=>{const k=document.querySelector('#mBtns [data-act="ok"]');if(k&&modalRes)k.click()},window.__autoTap?10:ms);const r=await pr;clearTimeout(at);return r}
 
 /* ========== わが町づくり(シムシティ風): すごろくで遊ぶたびに育っていく自分の町 ==========
    アカウントごと(なければゲスト)に1つの町を、この端末のブラウザへ保存する。 */
@@ -3799,10 +3835,9 @@ async function tomiPass(p,i,route){
   else if(route.includes(S.players[S.tomi].pos)){const from=S.tomi;S.tomi=i;S.tomiN=0;const sub=`${p.name}は${S.players[from].name}とすれちがい、会長にとりつかれた`;log(sub,true);render();
     {const ln=tomiLine('transfer');await movie('transfer',{i:from,j:i,line:`「${ln}」`,sub,say:tomiSay(ln)})}}}
 async function takeTurn(i){
-  const p=S.players[i];render();camFollow(p.pos,true);
+  const p=S.players[i];render();camFollow(p.pos,true);await turnCut(p,i);
   if(p.skip){p.skip--;log(`${p.name}は1回休み`);say(`${p.name}は1回休みです`);await sleep(D*2.5);return}
   let dice=1,steps=null;
-  if(!p.cpu&&S.players.filter(q=>!q.cpu).length>1)banner(`${p.name}の番`,'ほかの人は画面をゆずってください');
   const others=S.players.map((q,k)=>k).filter(k=>k!==i);
   let used=0;
   if(p.cpu)await cpuInvest(p,i);
